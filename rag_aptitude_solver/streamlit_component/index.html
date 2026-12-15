@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AptitudeIQ — AI Tutor &amp; Aptitude Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style id="aiq-dynamic-styles"></style>
+</head>
+<body>
+  <div id="aiq-root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      var booted = false;
+      var seq = 0;
+      var queue = [];
+      var inFlight = null;
+      var handledResponses = new Set();
+
+      function sendStreamlitMessage(type, data) {
+        window.parent.postMessage(
+          Object.assign({ isStreamlitMessage: true, type: type }, data || {}),
+          '*'
+        );
+      }
+
+      function updateFrameHeight() {
+        var h = 960;
+        try {
+          if (window.parent && window.parent.innerHeight) {
+            h = Math.max(640, window.parent.innerHeight);
+          } else if (window.innerHeight) {
+            h = Math.max(640, window.innerHeight);
+          }
+        } catch (_) {}
+        sendStreamlitMessage('streamlit:setFrameHeight', { height: h });
+      }
+
+      function pumpQueue() {
+        if (inFlight || queue.length === 0) return;
+        inFlight = queue.shift();
+        sendStreamlitMessage('streamlit:setComponentValue', {
+          dataType: 'json',
+          value: {
+            reqId: inFlight.reqId,
+            method: inFlight.method,
+            path: inFlight.path,
+            query: inFlight.query,
+            body: inFlight.body,
+            headers: inFlight.headers
+          }
+        });
+      }
+
+      function parseApiUrl(rawUrl) {
+        var qIdx = rawUrl.indexOf('?');
+        var path = qIdx === -1 ? rawUrl : rawUrl.slice(0, qIdx);
+        var queryStr = qIdx === -1 ? '' : rawUrl.slice(qIdx + 1);
+        var query = {};
+        if (queryStr) {
+          var params = new URLSearchParams(queryStr);
+          params.forEach(function (val, key) {
+            if (!query[key]) query[key] = [];
+            query[key].push(val);
+          });
+        }
+        return { path: path, query: query };
+      }
+
+      function normalizeHeaders(rawHeaders) {
+        var out = {};
+        if (!rawHeaders) return out;
+        if (typeof rawHeaders.forEach === 'function') {
+          rawHeaders.forEach(function (v, k) {
+            out[String(k)] = String(v);
+          });
+        } else if (typeof rawHeaders === 'object') {
+          Object.keys(rawHeaders).forEach(function (k) {
+            out[String(k)] = String(rawHeaders[k]);
+          });
+        }
+        return out;
+      }
+
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        if (typeof input === 'string' && input.startsWith('/api/')) {
+          var parsed = parseApiUrl(input);
+          var opts = init || {};
+          var method = String(opts.method || 'GET').toUpperCase();
+          var bodyObj = null;
+          if (typeof opts.body === 'string' && opts.body.trim()) {
+            try {
+              bodyObj = JSON.parse(opts.body);
+            } catch (_) {
+              bodyObj = {};
+            }
+          } else if (opts.body && typeof opts.body === 'object') {
+            bodyObj = opts.body;
+          }
+          var headers = normalizeHeaders(opts.headers);
+          var reqId = 'aiq_' + Date.now() + '_' + (++seq);
+
+          return new Promise(function (resolve, reject) {
+            queue.push({
+              reqId: reqId,
+              method: method,
+              path: parsed.path,
+              query: parsed.query,
+              body: bodyObj,
+              headers: headers,
+              resolve: resolve,
+              reject: reject
+            });
+            pumpQueue();
+          });
+        }
+        return origFetch(input, init);
+      };
+
+      window.addEventListener('message', function (event) {
+        var msg = event && event.data;
+        if (!msg || msg.type !== 'streamlit:render') return;
+        var args = msg.args || {};
+
+        var resp = args.api_response;
+        if (resp && resp.reqId && !handledResponses.has(resp.reqId)) {
+          handledResponses.add(resp.reqId);
+          if (inFlight && inFlight.reqId === resp.reqId) {
+            var current = inFlight;
+            inFlight = null;
+            try {
+              var payloadStr = JSON.stringify(resp.data || {});
+              current.resolve(
+                new Response(payloadStr, {
+                  status: Number(resp.status) || 200,
+                  headers: { 'Content-Type': 'application/json; charset=utf-8' }
+                })
+              );
+            } catch (err) {
+              current.reject(err);
+            }
+            pumpQueue();
+          }
+        }
+
+        if (!booted && args.body_html && args.app_js) {
+          booted = true;
+          var styleEl = document.getElementById('aiq-dynamic-styles');
+          if (styleEl && args.styles_css) {
+            styleEl.textContent = args.styles_css;
+          }
+          var rootEl = document.getElementById('aiq-root');
+          if (rootEl) {
+            rootEl.innerHTML = args.body_html;
+          }
+          window.__AIQ_INITIAL_BOOTSTRAP__ = args.initial_bootstrap || null;
+          var appScript = document.createElement('script');
+          appScript.textContent = args.app_js;
+          document.body.appendChild(appScript);
+          updateFrameHeight();
+        }
+      });
+
+      window.addEventListener('resize', updateFrameHeight);
+      sendStreamlitMessage('streamlit:componentReady', { apiVersion: 1 });
+      updateFrameHeight();
+    })();
+  </script>
+</body>
+</html>

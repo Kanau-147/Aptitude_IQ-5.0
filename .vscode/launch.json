@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "configurations": [
+    {
+      "name": "Run AptitudeIQ Web App (Node.js + React)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Run AptitudeIQ Streamlit App",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "streamlit run streamlit_app.py",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Run AptitudeIQ Python Web UI",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "python rag_aptitude_solver/web_app.py --host 0.0.0.0 --port 8000",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

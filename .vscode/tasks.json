@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup Node.js Dependencies",
+      "type": "shell",
+      "command": "npm install",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Node.js Tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Python Tests",
+      "type": "shell",
+      "windows": {
+        "command": "$env:PYTHONPATH='rag_aptitude_solver'; python -m unittest discover -s rag_aptitude_solver/tests -t rag_aptitude_solver -v"
+      },
+      "linux": {
+        "command": "PYTHONPATH=rag_aptitude_solver python3 -m unittest discover -s rag_aptitude_solver/tests -t rag_aptitude_solver -v"
+      },
+      "osx": {
+        "command": "PYTHONPATH=rag_aptitude_solver python3 -m unittest discover -s rag_aptitude_solver/tests -t rag_aptitude_solver -v"
+      },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}
