@@ -786,18 +786,24 @@ export const NotesView: React.FC<{ notes: NoteMeta[] }> = ({ notes }) => {
   const [content, setContent] = useState('');
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(false);
+  const [noteError, setNoteError] = useState('');
 
   const loadNote = async (file: string) => {
     if (!file) return;
     setSelectedPath(file);
     setLoading(true);
+    setNoteError('');
     try {
       const res = await fetch(`/api/notes?file=${encodeURIComponent(file)}`);
       const data = await res.json();
       if (res.ok && data.ok && data.note) {
         setContent(data.note.content);
         setTitle(data.note.title);
+      } else {
+        setNoteError(data.error || 'Could not load study note.');
       }
+    } catch {
+      setNoteError('Network error loading study note.');
     } finally {
       setLoading(false);
     }
@@ -855,6 +861,9 @@ export const NotesView: React.FC<{ notes: NoteMeta[] }> = ({ notes }) => {
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 min-h-[340px]">
+          {noteError && (
+            <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">{noteError}</div>
+          )}
           {loading ? (
             <div className="text-sm text-slate-500">Loading note...</div>
           ) : (

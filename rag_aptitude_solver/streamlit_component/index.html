@@ -8,6 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    html, body, #aiq-root {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+  </style>
   <style id="aiq-dynamic-styles"></style>
 </head>
 <body>
@@ -40,9 +49,27 @@
         sendStreamlitMessage('streamlit:setFrameHeight', { height: h });
       }
 
+      var inFlightTimer = null;
+
+      function clearInFlightTimer() {
+        if (inFlightTimer) {
+          clearTimeout(inFlightTimer);
+          inFlightTimer = null;
+        }
+      }
+
       function pumpQueue() {
         if (inFlight || queue.length === 0) return;
         inFlight = queue.shift();
+        clearInFlightTimer();
+        inFlightTimer = setTimeout(function () {
+          if (!inFlight) return;
+          var timedOut = inFlight;
+          inFlight = null;
+          inFlightTimer = null;
+          timedOut.reject(new Error('Request timed out waiting for AptitudeIQ server.'));
+          pumpQueue();
+        }, 90000);
         sendStreamlitMessage('streamlit:setComponentValue', {
           dataType: 'json',
           value: {
@@ -88,8 +115,9 @@
 
       var origFetch = window.fetch.bind(window);
       window.fetch = function (input, init) {
-        if (typeof input === 'string' && input.startsWith('/api/')) {
-          var parsed = parseApiUrl(input);
+        var urlStr = typeof input === 'string' ? input : (input && input.url ? String(input.url) : '');
+        if (urlStr.startsWith('/api/')) {
+          var parsed = parseApiUrl(urlStr);
           var opts = init || {};
           var method = String(opts.method || 'GET').toUpperCase();
           var bodyObj = null;
@@ -131,6 +159,7 @@
         if (resp && resp.reqId && !handledResponses.has(resp.reqId)) {
           handledResponses.add(resp.reqId);
           if (inFlight && inFlight.reqId === resp.reqId) {
+            clearInFlightTimer();
             var current = inFlight;
             inFlight = null;
             try {

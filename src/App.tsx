@@ -177,6 +177,7 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const threadEndRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
 
   const getApiHeaders = useCallback((): Record<string, string> => {
     const hdrs: Record<string, string> = { 'X-Guest-Id': guestId };
@@ -252,8 +253,16 @@ export default function App() {
   const messages = activeChat?.messages || [];
 
   useEffect(() => {
-    threadEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, sending]);
+    if (activeView === 'tutor' && messages.length > 0) {
+      threadEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages.length, sending, activeChatId, activeView]);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [activeView]);
 
   const handleAuthenticated = (authedUser: UserAccount, token: string) => {
     try {
@@ -472,7 +481,7 @@ export default function App() {
   const activeViewLabel = NAV_ITEMS.find((n) => n.id === activeView)?.label || 'Chat Tutor';
 
   return (
-    <div className="min-h-screen h-[100dvh] flex bg-slate-50 text-slate-900 overflow-hidden">
+    <div className="h-[100dvh] flex bg-slate-50 text-slate-900 overflow-hidden">
       {/* Mobile Drawer Backdrop */}
       {mobileDrawerOpen && (
         <div
@@ -694,7 +703,7 @@ export default function App() {
         </div>
 
         {/* Workspace Content */}
-        <main className="flex-1 overflow-y-auto flex flex-col min-h-0">
+        <main ref={mainRef} className="flex-1 overflow-y-auto flex flex-col min-h-0">
           {activeView === 'tutor' && (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Messages / Welcome Area */}

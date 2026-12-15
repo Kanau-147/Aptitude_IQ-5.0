@@ -523,6 +523,15 @@ async function api(path, options = {}) {
   return data;
 }
 
+function scrollWorkspaceToBottom(smooth = true) {
+  requestAnimationFrame(() => {
+    const ws = document.querySelector('.workspace');
+    if (ws) {
+      ws.scrollTo({ top: ws.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    }
+  });
+}
+
 function switchView(viewName) {
   document.querySelectorAll('.nav-item, .quick-tab').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -531,8 +540,12 @@ function switchView(viewName) {
     sec.classList.toggle('active', sec.id === `view-${viewName}`);
   });
   document.querySelector('.sidebar')?.classList.remove('open');
+  const ws = document.querySelector('.workspace');
+  if (ws) ws.scrollTop = 0;
   if (viewName === 'dashboard') {
     loadDashboardView();
+  } else if (viewName === 'notes' && !state.activeNoteFile && state.bootstrap?.notes?.length) {
+    loadStudyNote(state.bootstrap.notes[0].path);
   }
 }
 
@@ -540,6 +553,8 @@ function resetTutorChat() {
   state.activeChatId = null;
   renderActiveChatThread();
   renderSidebarChats();
+  const ws = document.querySelector('.workspace');
+  if (ws) ws.scrollTop = 0;
   el('solveInput').value = '';
   el('solveInput').focus();
 }
@@ -609,9 +624,12 @@ function applyBootstrapData(data) {
   applyLlmState(data.llm_providers || [], data.active_llm_provider, data.active_llm_model, data.auto_llm_failover);
 }
 
-async function refreshBootstrap() {
+async function refreshBootstrap(forceFetch = false) {
   if (!state.bootstrap && window.__AIQ_INITIAL_BOOTSTRAP__) {
     applyBootstrapData(window.__AIQ_INITIAL_BOOTSTRAP__);
+    if (!forceFetch && !state.sessionToken) {
+      return;
+    }
   }
   try {
     const qParam = state.activeAccount ? '' : `?student_id=${encodeURIComponent(state.studentId)}`;
@@ -718,8 +736,19 @@ function applyLlmState(providers, activeProvider, activeModel, autoFailover) {
   if (Array.isArray(providers) && providers.length) {
     state.llmProviders = providers;
   }
-  if (activeProvider) state.activeProvider = activeProvider;
-  if (activeModel) state.activeModel = activeModel;
+  const provList = state.llmProviders || [];
+  let chosenProv = activeProvider || state.activeProvider || 'groq';
+  let chosenModel = activeModel || state.activeModel || '';
+
+  const currentInfo = provList.find((p) => p.id === chosenProv);
+  const firstConfigured = provList.find((p) => p.configured);
+  if (firstConfigured && currentInfo && currentInfo.configured === false) {
+    chosenProv = firstConfigured.id;
+    chosenModel = firstConfigured.active_model || (firstConfigured.models && firstConfigured.models[0]) || chosenModel;
+  }
+
+  state.activeProvider = chosenProv;
+  if (chosenModel) state.activeModel = chosenModel;
   if (typeof autoFailover === 'boolean') state.autoFailover = autoFailover;
 
   populateSolveModelSelect(state.activeProvider, state.activeModel);
@@ -948,7 +977,7 @@ function renderActiveChatThread() {
     });
   });
 
-  out.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  scrollWorkspaceToBottom(true);
 }
 
 function buildContextualQuestion(rawQuestion, chat) {
@@ -1218,7 +1247,8 @@ function renderPracticeCard(q) {
       return;
     }
     const elapsedS = Math.max(1, Math.round((Date.now() - state.practiceStartedAt) / 1000));
-    state.practiceExclude.push(q.id);
+    const submitBtn = document.querySelector('#practiceSubmitForm button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     try {
       const res = await api('/api/practice/submit', {
         method: 'POST',
@@ -1232,6 +1262,7 @@ function renderPracticeCard(q) {
           hints_used: state.practiceHintUsed,
         }),
       });
+      state.practiceExclude.push(q.id);
       const a = res.analysis;
       const m = res.mastery;
       const fb = el('practiceFeedbackArea');
@@ -1250,10 +1281,12 @@ function renderPracticeCard(q) {
         </div>
         ${res.step_by_step ? `<div class="md-prose"><strong>Solution Steps:</strong>${formatProseMarkdown(res.step_by_step)}</div>` : ''}
       `;
-      await refreshBootstrap();
+      await refreshBootstrap(true);
     } catch (err) {
       el('practiceFeedbackArea').classList.remove('hidden');
       el('practiceFeedbackArea').innerHTML = `<div class="inline-alert error">${esc(err.message)}</div>`;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 }
@@ -1444,7 +1477,10 @@ function renderActiveExam() {
 
 async function submitActiveExam(autoSubmitted) {
   const ex = state.exam;
-  if (!ex) return;
+  if (!ex || ex.submitting) return;
+  ex.submitting = true;
+  const subBtn = el('submitExamBtn');
+  if (subBtn) subBtn.disabled = true;
   stopExamTimer();
   try {
     const res = await api('/api/exam/submit', {
@@ -1490,8 +1526,10 @@ async function submitActiveExam(autoSubmitted) {
       el('examResultArea').classList.add('hidden');
       el('examSetupCard').classList.remove('hidden');
     });
-    await refreshBootstrap();
+    await refreshBootstrap(true);
   } catch (err) {
+    if (state.exam) state.exam.submitting = false;
+    if (subBtn) subBtn.disabled = false;
     el('examResultArea').classList.remove('hidden');
     el('examResultArea').innerHTML = `<div class="inline-alert error">${esc(err.message)}</div>`;
   }
@@ -1620,6 +1658,8 @@ async function startRevisionDrill() {
 
     el('revDrillForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const drillSubmitBtn = document.querySelector('#revDrillForm button[type="submit"]');
+      if (drillSubmitBtn) drillSubmitBtn.disabled = true;
       const responses = qs.map((q) => {
         let ans = '';
         if (q.question_type === 'mcq' && q.options && q.options.length) {
@@ -1630,17 +1670,25 @@ async function startRevisionDrill() {
         }
         return { question_id: q.id, student_answer: ans, time_taken_s: 30 };
       });
-      const res = await api('/api/revision/submit', {
-        method: 'POST',
-        body: JSON.stringify({ student_id: state.studentId, responses }),
-      });
-      const out = res.result;
-      area.innerHTML = `
-        <div class="inline-alert success">
-          <strong>Revision Drill Completed:</strong> ${esc(out.correct_count)} / ${esc(out.total_questions)} (${Number(out.score_pct).toFixed(1)}%) — spaced-repetition intervals updated.
-        </div>
-      `;
-      await refreshBootstrap();
+      try {
+        const res = await api('/api/revision/submit', {
+          method: 'POST',
+          body: JSON.stringify({ student_id: state.studentId, responses }),
+        });
+        const out = res.result;
+        area.innerHTML = `
+          <div class="inline-alert success">
+            <strong>Revision Drill Completed:</strong> ${esc(out.correct_count)} / ${esc(out.total_questions)} (${Number(out.score_pct).toFixed(1)}%) — spaced-repetition intervals updated.
+          </div>
+        `;
+        await refreshBootstrap(true);
+      } catch (err) {
+        if (drillSubmitBtn) drillSubmitBtn.disabled = false;
+        const errBanner = document.createElement('div');
+        errBanner.className = 'inline-alert error';
+        errBanner.textContent = err?.message || 'Could not submit revision drill.';
+        area.prepend(errBanner);
+      }
     });
   } catch (err) {
     area.innerHTML = `<div class="inline-alert error">${esc(err.message)}</div>`;
@@ -1798,7 +1846,7 @@ el('loginForm')?.addEventListener('submit', async (e) => {
     state.practiceExclude = [];
     el('loginPassword').value = '';
     el('authModal')?.classList.add('hidden');
-    await refreshBootstrap();
+    await refreshBootstrap(true);
   } catch (err) {
     const msg = String(err.message || 'Login failed.');
     if (/no account found/i.test(msg)) {
@@ -1846,7 +1894,7 @@ el('signupForm')?.addEventListener('submit', async (e) => {
     el('signupPassword').value = '';
     el('signupConfirm').value = '';
     el('authModal')?.classList.add('hidden');
-    await refreshBootstrap();
+    await refreshBootstrap(true);
   } catch (err) {
     showAuthFeedback(err.message, 'error');
   }
@@ -1891,7 +1939,7 @@ el('acctPrefsForm')?.addEventListener('submit', async (e) => {
     fb.className = 'inline-alert success';
     fb.textContent = 'Account preferences saved.';
     fb.classList.remove('hidden');
-    await refreshBootstrap();
+    await refreshBootstrap(true);
   } catch (err) {
     fb.className = 'inline-alert error';
     fb.textContent = err.message;
@@ -1909,7 +1957,7 @@ async function handleSignOut() {
   state.activeChatId = null;
   state.practiceExclude = [];
   el('authModal')?.classList.add('hidden');
-  await refreshBootstrap();
+  await refreshBootstrap(true);
 }
 
 el('signOutBtn')?.addEventListener('click', handleSignOut);

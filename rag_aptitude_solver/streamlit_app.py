@@ -7,6 +7,7 @@ without external HTTP proxy routes or CORS/auth redirects.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -155,8 +156,8 @@ def main() -> None:
 
     styles_css, body_html, app_js = _load_web_assets()
 
-    initial_bootstrap: dict[str, Any] | None = None
-    if "_aiq_init_boot" not in st.session_state:
+    if "_aiq_init_boot" not in st.session_state or st.session_state.get("_aiq_last_resp") is None:
+        initial_bootstrap: dict[str, Any] | None = None
         try:
             status, boot_data = web_app.handle_api_request(
                 "GET",
@@ -164,7 +165,7 @@ def main() -> None:
                 {"student_id": ["demo-student"]},
             )
             if status == 200:
-                initial_bootstrap = boot_data
+                initial_bootstrap = json.loads(json.dumps(boot_data, default=str))
         except Exception:
             initial_bootstrap = None
         st.session_state["_aiq_init_boot"] = initial_bootstrap
@@ -218,10 +219,15 @@ def main() -> None:
                 status = 500
                 data = {"ok": False, "error": f"Server error: {exc}"}
 
+            clean_payload = dict(data) if isinstance(data, dict) else {"ok": False, "error": "Invalid response"}
+            clean_payload.pop("_set_session_cookie", None)
+            clean_payload.pop("_clear_session_cookie", None)
+            safe_data = json.loads(json.dumps(clean_payload, default=str))
+
             st.session_state["_aiq_last_resp"] = {
                 "reqId": req_id,
                 "status": int(status),
-                "data": data,
+                "data": safe_data,
             }
             st.rerun()
 
