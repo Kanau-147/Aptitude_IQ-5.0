@@ -1,0 +1,1 @@
+# Keep history directory tracked in Git while ignoring runtime history JSONL files.

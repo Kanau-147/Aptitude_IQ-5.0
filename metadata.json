@@ -1,0 +1,6 @@
+{
+  "name": "RAG Aptitude Question Solver",
+  "description": "Production-grade academic Retrieval-Augmented Generation system for placement aptitude and Class 9 to 2nd PUC mathematics with exact Python/SymPy verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

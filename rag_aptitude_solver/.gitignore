@@ -1,0 +1,37 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Runtime generated data & evaluation outputs
+data/history/*.jsonl
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/backups/
+data/backups/*.db
+*.tar.gz
+*.zip
+evaluation/results/*.csv
+evaluation/results/*.json
+logs/
+*.log
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/

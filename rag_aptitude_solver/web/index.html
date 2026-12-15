@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AptitudeIQ — AI Tutor &amp; Aptitude Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Collapsible Left Sidebar (Only Navigation Surface) -->
+    <aside class="sidebar" id="appSidebar" aria-label="Workspace navigation">
+      <div class="rail-header">
+        <a href="#tutor" class="brand" id="brandHomeLink" title="AptitudeIQ Home">
+          <span class="brand-mark" aria-hidden="true">IQ</span>
+          <span class="rail-label brand-text">AptitudeIQ</span>
+        </a>
+        <button
+          type="button"
+          id="railToggleBtn"
+          class="rail-toggle-btn"
+          title="Expand or collapse sidebar"
+          aria-label="Expand or collapse sidebar"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="13 17 18 12 13 7"></polyline>
+            <polyline points="6 17 11 12 6 7"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" id="newChatBtn" class="btn-new-chat" data-tooltip="New chat">
+        <span class="nav-icon-wrap new-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </span>
+        <span class="rail-label">New chat</span>
+      </button>
+
+      <nav class="side-nav" aria-label="Workspace modes">
+        <button type="button" class="nav-item active" data-view="tutor" data-tone="blue" data-tooltip="Chat Tutor">
+          <span class="nav-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </span>
+          <span class="rail-label">Chat Tutor</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="practice" data-tone="green" data-tooltip="Practice">
+          <span class="nav-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </span>
+          <span class="rail-label">Practice</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="exam" data-tone="orange" data-tooltip="Mock Exam">
+          <span class="nav-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <polyline points="12 9 12 13 15 15"></polyline>
+              <line x1="9" y1="2" x2="15" y2="2"></line>
+            </svg>
+          </span>
+          <span class="rail-label">Mock Exam</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="dashboard" data-tone="purple" data-tooltip="Progress &amp; Plan">
+          <span class="nav-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </span>
+          <span class="rail-label">Progress &amp; Plan</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="notes" data-tone="blue" data-tooltip="Study Notes">
+          <span class="nav-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </span>
+          <span class="rail-label">Study Notes</span>
+        </button>
+      </nav>
+
+      <!-- Collapsed Chat History Trigger + Expanded Chats List -->
+      <button type="button" id="historyRailBtn" class="rail-history-trigger" data-tooltip="Chats">
+        <span class="nav-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </span>
+        <span class="rail-label">Chats</span>
+      </button>
+
+      <div class="sidebar-drawer-section">
+        <div class="sidebar-history-head">Chats</div>
+        <div id="recentHistoryList" class="sidebar-history">
+          <p class="muted-text">Your conversations will appear here.</p>
+        </div>
+      </div>
+
+      <!-- Daily-LLM Style Account Footer (Clean, No Guest/Demo Profile Dropdown) -->
+      <div class="sidebar-footer">
+        <button type="button" id="profileAvatarBtn" class="rail-avatar-btn" data-tooltip="Account">
+          <span class="avatar-badge" id="avatarInitials">G</span>
+          <span class="rail-label avatar-meta">
+            <span class="avatar-name" id="avatarDisplayName">Guest</span>
+            <span class="avatar-email" id="avatarSubEmail">Sign in to sync chats</span>
+          </span>
+        </button>
+
+        <div class="footer-expanded-controls">
+          <button type="button" id="openAuthBtn" class="btn-rail-primary">Log in / Sign up</button>
+          <button type="button" id="signOutBtn" class="btn-rail-action hidden">Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Studio Canvas (Left Sidebar Only — Zero Upper Nav Bar) -->
+    <div class="workspace">
+      <button type="button" id="mobileMenuBtn" class="mobile-drawer-fab mobile-only" aria-label="Open navigation menu">Menu</button>
+
+      <!-- Email Authentication & LLM Formalities Modal -->
+      <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal-card wide-sm">
+          <div class="modal-head">
+            <div>
+              <h2 id="authModalTitle">Log in or sign up</h2>
+              <p class="muted-text" style="margin:0.2rem 0 0;">Keep your chats, solved questions, and study progress under your own email account.</p>
+            </div>
+            <button type="button" id="closeAuthModal" class="btn-ghost">Close</button>
+          </div>
+
+          <!-- Logged-Out Tabs -->
+          <div id="authGuestPane">
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" data-auth-tab="login">Log in</button>
+              <button type="button" class="auth-tab" data-auth-tab="signup">Sign up</button>
+              <button type="button" class="auth-tab" data-auth-tab="reset">Reset password</button>
+            </div>
+
+            <div id="authFeedback" class="inline-alert error hidden" style="margin-bottom:0.75rem;"></div>
+
+            <!-- Log In Form -->
+            <form id="loginForm" class="stack">
+              <label class="field">
+                <span>Email address</span>
+                <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="email" />
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <div class="pw-wrap">
+                  <input type="password" id="loginPassword" required placeholder="Enter your password" autocomplete="current-password" />
+                  <button type="button" class="pw-toggle" data-target="loginPassword" aria-label="Show password">Show</button>
+                </div>
+              </label>
+              <div class="toolbar" style="justify-content:space-between;">
+                <label class="llm-toggle-label">
+                  <input type="checkbox" id="loginRemember" checked />
+                  <span>Keep me signed in (30 days)</span>
+                </label>
+                <button type="button" id="goResetLink" class="btn-ghost btn-compact">Forgot password?</button>
+              </div>
+              <button type="submit" class="btn-primary">Continue</button>
+              <button type="button" id="continueGuestBtn" class="btn-secondary">Stay logged out</button>
+            </form>
+
+            <!-- Sign Up Form (with standard LLM formalities) -->
+            <form id="signupForm" class="stack hidden">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Full name</span>
+                  <input type="text" id="signupName" required placeholder="Your name" autocomplete="name" />
+                </label>
+                <label class="field">
+                  <span>Email address</span>
+                  <input type="email" id="signupEmail" required placeholder="you@example.com" autocomplete="email" />
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Password (8+ chars, letter &amp; digit)</span>
+                  <div class="pw-wrap">
+                    <input type="password" id="signupPassword" required minlength="8" placeholder="Create password" autocomplete="new-password" />
+                    <button type="button" class="pw-toggle" data-target="signupPassword" aria-label="Show password">Show</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>Confirm password</span>
+                  <div class="pw-wrap">
+                    <input type="password" id="signupConfirm" required minlength="8" placeholder="Re-enter password" autocomplete="new-password" />
+                    <button type="button" class="pw-toggle" data-target="signupConfirm" aria-label="Show password">Show</button>
+                  </div>
+                </label>
+              </div>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Focus / Target goal</span>
+                  <select id="signupGoal">
+                    <option value="Placement Aptitude">Campus Placement Aptitude</option>
+                    <option value="GATE / CAT Quantitative">GATE / CAT Quantitative</option>
+                    <option value="Competitive Exams">SSC / Banking / Govt Exams</option>
+                    <option value="College Mathematics">College Mathematics &amp; Calculus</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Recovery code (4+ chars, offline reset)</span>
+                  <input type="text" id="signupPin" placeholder="e.g. 4829" autocomplete="off" />
+                </label>
+              </div>
+
+              <div class="formalities-box">
+                <div class="formalities-title">Terms, Privacy &amp; Usage Guidelines</div>
+                <label class="formality-check">
+                  <input type="checkbox" id="agreeTerms" required />
+                  <span><strong>Terms of Service (Required):</strong> I agree to use AptitudeIQ responsibly for personal learning and exam preparation.</span>
+                </label>
+                <label class="formality-check">
+                  <input type="checkbox" id="agreePrivacy" required />
+                  <span><strong>Privacy &amp; AI Data Notice (Required):</strong> My account and API keys stay on this local server; prompts are sent only to my selected LLM provider.</span>
+                </label>
+                <label class="formality-check">
+                  <input type="checkbox" id="agreeHonor" />
+                  <span><strong>Academic Honor Code (Optional):</strong> I will not use AptitudeIQ to bypass rules in live graded assessments.</span>
+                </label>
+                <label class="formality-check">
+                  <input type="checkbox" id="optMarketing" />
+                  <span>Enable weekly revision summaries &amp; practice reminders inside my dashboard.</span>
+                </label>
+              </div>
+              <p class="muted-text" style="margin:0;font-size:0.75rem;">
+                Local workspace mode: email accounts activate immediately without external verification emails; keep your recovery code for offline password resets.
+              </p>
+
+              <button type="submit" class="btn-primary">Create account</button>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="resetForm" class="stack hidden">
+              <p class="muted-text" style="margin:0;">Reset your local account password using your email and the recovery code set during sign-up.</p>
+              <label class="field">
+                <span>Account email</span>
+                <input type="email" id="resetEmail" required placeholder="you@example.com" />
+              </label>
+              <label class="field">
+                <span>Recovery code</span>
+                <input type="text" id="resetPin" required placeholder="Your recovery code" />
+              </label>
+              <div class="form-row-2">
+                <label class="field">
+                  <span>New password</span>
+                  <input type="password" id="resetNewPw" required minlength="8" placeholder="8+ chars, letter + digit" />
+                </label>
+                <label class="field">
+                  <span>Confirm new password</span>
+                  <input type="password" id="resetConfirmPw" required minlength="8" placeholder="Re-enter new password" />
+                </label>
+              </div>
+              <button type="submit" class="btn-primary">Update password</button>
+            </form>
+          </div>
+
+          <!-- Logged-In Account Management Pane -->
+          <div id="authAccountPane" class="stack hidden">
+            <div class="inline-alert success" id="acctSummaryBanner"></div>
+            <div id="acctPrefFeedback" class="inline-alert info hidden"></div>
+            <form id="acctPrefsForm" class="stack">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Display name</span>
+                  <input type="text" id="acctEditName" required />
+                </label>
+                <label class="field">
+                  <span>Focus / Target goal</span>
+                  <select id="acctEditGoal">
+                    <option value="Placement Aptitude">Campus Placement Aptitude</option>
+                    <option value="GATE / CAT Quantitative">GATE / CAT Quantitative</option>
+                    <option value="Competitive Exams">SSC / Banking / Govt Exams</option>
+                    <option value="College Mathematics">College Mathematics &amp; Calculus</option>
+                  </select>
+                </label>
+              </div>
+              <div class="formalities-box">
+                <div class="formalities-title">Signed Formalities &amp; Preferences</div>
+                <div class="muted-text" id="acctTermsStatus">Terms &amp; Privacy accepted.</div>
+                <label class="formality-check">
+                  <input type="checkbox" id="acctEditHonor" />
+                  <span>Academic Honor Code acknowledged</span>
+                </label>
+                <label class="formality-check">
+                  <input type="checkbox" id="acctEditMarketing" />
+                  <span>Study progress summaries &amp; revision reminders enabled</span>
+                </label>
+              </div>
+              <div class="toolbar" style="justify-content:space-between;">
+                <button type="button" id="acctSignOutModalBtn" class="btn-secondary">Log out</button>
+                <button type="submit" class="btn-primary">Save preferences</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <main class="main-scroll">
+        <!-- VIEW 1: DAILY-LLM STYLE CONVERSATIONAL CHAT -->
+        <section id="view-tutor" class="view active">
+          <div id="tutorStage" class="tutor-stage empty-chat">
+            <!-- Clean Minimalist Greeting (No Preset Test Cards / Subject Clutter) -->
+            <div id="tutorWelcome" class="welcome-stage">
+              <div id="guestAuthBanner" class="guest-auth-pill">
+                <span>Sign in with your email to save chats &amp; progress across sessions</span>
+                <button type="button" id="bannerLoginBtn" class="btn-pill-auth">Log in / Sign up</button>
+              </div>
+              <div class="welcome-hero">
+                <h1 id="welcomeHeadline">How can I help you today?</h1>
+                <p id="welcomeSubtitle">
+                  Ask anything across Quantitative Aptitude, Logical Reasoning, Verbal, or Mathematics — verified with step-by-step math checks.
+                </p>
+              </div>
+            </div>
+
+            <!-- Multi-Turn Conversational Thread Area -->
+            <div id="solveOutputArea" class="chat-thread hidden" aria-live="polite"></div>
+
+            <!-- ChatGPT / Gemini / Claude Style Prompt Composer -->
+            <div class="composer-wrap">
+              <form id="solveForm" class="composer-box">
+                <div id="solvePhotoChip" class="composer-photo-chip hidden">
+                  <img id="solvePhotoThumb" alt="Uploaded question photo" />
+                  <span id="solvePhotoName">Photo attached</span>
+                  <button type="button" id="solvePhotoClear" class="composer-photo-clear">Remove</button>
+                </div>
+                <textarea id="solveInput" rows="2" placeholder="Message AptitudeIQ or attach a question photo..."></textarea>
+                <div class="composer-bottom">
+                  <div class="composer-controls">
+                    <input type="file" id="solvePhotoInput" accept="image/*" class="hidden" />
+                    <button type="button" id="solvePhotoBtn" class="btn-photo-pill" title="Upload question photo">
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                      <span>Photos</span>
+                    </button>
+                    <select id="solveModel" class="pill-select model-select" title="Select Model (auto-switches on limits)">
+                      <optgroup label="Groq (Main)">
+                        <option value="groq::openai/gpt-oss-120b">GPT-OSS 120B</option>
+                        <option value="groq::openai/gpt-oss-20b">GPT-OSS 20B</option>
+                        <option value="groq::qwen/qwen3-32b">Qwen 3 32B</option>
+                        <option value="groq::llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
+                        <option value="groq::llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
+                      </optgroup>
+                      <optgroup label="Google Gemini">
+                        <option value="gemini::gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        <option value="gemini::gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                        <option value="gemini::gemini-2.5-pro">Gemini 2.5 Pro</option>
+                      </optgroup>
+                      <optgroup label="OpenRouter">
+                        <option value="openrouter::meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B Instruct</option>
+                        <option value="openrouter::qwen/qwen3-32b:free">Qwen 3 32B</option>
+                        <option value="openrouter::google/gemma-3-27b-it:free">Gemma 3 27B</option>
+                        <option value="openrouter::deepseek/deepseek-r1-0528:free">DeepSeek R1</option>
+                      </optgroup>
+                      <optgroup label="Mistral">
+                        <option value="mistral::mistral-small-latest">Mistral Small</option>
+                        <option value="mistral::open-mistral-nemo">Open Mistral Nemo</option>
+                      </optgroup>
+                    </select>
+                    <select id="solveMode" class="pill-select mode-select" title="Solving Method">
+                      <option value="direct">Direct Answer</option>
+                      <option value="socratic">Socratic Hints</option>
+                      <option value="multipath">Compare Methods</option>
+                    </select>
+                  </div>
+                  <div class="composer-right">
+                    <span id="solveStatusText" class="muted-text"></span>
+                    <button type="submit" id="solveSubmitBtn" class="btn-send-circle" title="Send message" aria-label="Send message">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ADAPTIVE PRACTICE (GREEN ACCENT) -->
+        <section id="view-practice" class="view">
+          <div class="page-head">
+            <h1>Adaptive Practice &amp; Mistake Diagnosis</h1>
+            <p class="subtitle">
+              Difficulty scales smoothly to your mastery score. Share optional working steps for confirmed step-by-step error diagnosis.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="form-row-3">
+              <label class="field">
+                <span>Select Topic</span>
+                <select id="practiceTopic"></select>
+              </label>
+              <label class="field">
+                <span>Difficulty Mode</span>
+                <select id="practiceDiff">
+                  <option value="Adaptive">Adaptive (Recommended)</option>
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </label>
+              <div class="field align-bottom">
+                <button type="button" id="loadPracticeBtn" class="btn-green">Load Practice Question</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="practiceStage" class="card">
+            <p class="muted-text">Pick a topic above and click <strong>Load Practice Question</strong> to begin.</p>
+          </div>
+        </section>
+
+        <!-- VIEW 3: TIMED MOCK EXAM (ORANGE ACCENT) -->
+        <section id="view-exam" class="view">
+          <div class="page-head">
+            <h1>Timed Mock Exam Simulator</h1>
+            <p class="subtitle">
+              Live countdown timer, clickable question palette, review marking, negative marking, and section-wise scorecard.
+            </p>
+          </div>
+
+          <div id="examSetupCard" class="card">
+            <form id="examStartForm" class="stack">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>Exam Title</span>
+                  <input type="text" id="examTitle" value="Placement Aptitude Timed Mock" required />
+                </label>
+                <label class="field">
+                  <span>Subject Mix</span>
+                  <select id="examSubject">
+                    <option value="all">Balanced Mix (All 4 Subjects)</option>
+                    <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+                    <option value="Logical Reasoning">Logical Reasoning</option>
+                    <option value="Verbal Aptitude">Verbal Aptitude</option>
+                    <option value="Mathematics">Mathematics</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row-3">
+                <label class="field">
+                  <span>Questions</span>
+                  <select id="examCount">
+                    <option value="5">5 Questions</option>
+                    <option value="10" selected>10 Questions</option>
+                    <option value="15">15 Questions</option>
+                    <option value="20">20 Questions</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Duration (Minutes)</span>
+                  <select id="examDuration">
+                    <option value="5">5 Minutes</option>
+                    <option value="10">10 Minutes</option>
+                    <option value="15" selected>15 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Wrong Answer Penalty</span>
+                  <select id="examNeg">
+                    <option value="0">No Negative Marking (0)</option>
+                    <option value="0.25" selected>-0.25 Marks</option>
+                    <option value="0.33">-0.33 Marks</option>
+                    <option value="0.5">-0.50 Marks</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toolbar">
+                <button type="submit" class="btn-orange">Launch Timed Mock Exam</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="examActiveArea" class="hidden"></div>
+          <div id="examResultArea" class="hidden"></div>
+        </section>
+
+        <!-- VIEW 4: READINESS DASHBOARD & REVISION (PURPLE ACCENT) -->
+        <section id="view-dashboard" class="view">
+          <div class="page-head">
+            <h1>Exam Readiness &amp; Revision Roadmap</h1>
+            <p class="subtitle">
+              5-pillar Exam Readiness score, topic mastery tracking, weak-area recommendations, and spaced-repetition revision drills.
+            </p>
+          </div>
+          <div id="dashboardContent" class="stack"></div>
+        </section>
+
+        <!-- VIEW 5: STUDY NOTES -->
+        <section id="view-notes" class="view">
+          <div class="page-head">
+            <h1>Curated Study Notes Library</h1>
+            <p class="subtitle">
+              Formulas, rules, and worked examples across Quantitative Aptitude, Logical Reasoning, Verbal Aptitude, and Mathematics.
+            </p>
+          </div>
+          <div class="notes-layout">
+            <aside class="card notes-sidebar" id="notesList"></aside>
+            <article class="card notes-viewer" id="notesContent">
+              <p class="muted-text">Select a study note from the list to read its formulas and worked examples.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

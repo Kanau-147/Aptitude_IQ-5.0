@@ -1,0 +1,107 @@
+Build **AptitudeIQ** from scratch as a clean, standalone Python + Streamlit + Web UI project ready to push directly to a new GitHub repository and deploy on **Streamlit Community Cloud** (`streamlit run streamlit_app.py`), **Render** (`render.yaml`), or locally in VS Code (`python web_app.py --port 8000` / `.\run_web.ps1`).
+
+Do NOT replace the custom Web UI with generic Streamlit widgets. Instead, build the full-screen HTML/CSS/JS workspace in `web/` served by `web_app.py`, and wrap it cleanly in `streamlit_app.py` (with `st.set_page_config(layout="wide", initial_sidebar_state="collapsed")`, zero Streamlit chrome/padding, secret syncing from `.env` + `st.secrets`, and reliable in-process API routing).
+
+---
+
+### 1. Project Folder Structure
+Create a single clean root folder (no duplicate Node/React wrapper):
+- `streamlit_app.py` — Root Streamlit entrypoint launching `web_app.py` on `127.0.0.1` in a daemon thread, waiting for `/api/health`, syncing `.env` and `st.secrets` into `os.environ`, proxying `/api/*` via Tornado `/_aiq_proxy/(.*)` (plus direct `handle_api_request` fallback), and embedding `web/index.html` + `web/styles.css` + `web/app.js` full-viewport (`100vw` × `100dvh`).
+- `.streamlit/config.toml` — Light theme (`#2563EB` primary, `#F8FAFC` background), `headless = true`, `enableCORS = false`, `enableXsrfProtection = false`, `toolbarMode = "minimal"`.
+- `web_app.py` — Python `ThreadingHTTPServer` + pure testable `handle_api_request()` router serving static `web/` assets (with path-traversal protection) and all `/api/*` JSON endpoints.
+- `web/` — `index.html`, `styles.css`, `app.js` (zero build step, vanilla HTML/CSS/JS + KaTeX CDN + pure-JS offline math fallback).
+- `core/` — All modular Python backend packages:
+  - `config.py`, `clients.py`, `security.py`, `logging_utils.py`, `auth.py`
+  - `calculator.py`, `ocr.py`, `ingest.py`, `topics.py`
+  - `retrieval.py`, `solver.py`, `solver_modes.py`, `history.py`, `evaluation.py`
+  - `db_migrations.py`, `student_db.py`, `mistakes.py`, `adaptive.py`
+  - `concept_graph.py`, `question_gen.py`, `assessment.py`
+  - `exam_engine.py`, `revision_scheduler.py`, `readiness.py`
+- `data/practice_bank.json` (67+ verified aptitude/math MCQs & numeric questions with paired pre/post sets + worked steps), `data/kb_verification.json`
+- `knowledge_base/` — Curated `.md` study notes across `aptitude/`, `reasoning/`, `verbal/`, `class_9_10/`, `puc_1/`, `puc_2/` (at least 14 Markdown files covering Quantitative Aptitude, Logical Reasoning, Verbal Aptitude, and Mathematics)
+- `evaluation/` (`test_set.json`, `offtopic_set.json`)
+- `scripts/` (`migrate_db.py`, `ingest_cli.py`, `evaluate_cli.py`, `migrate_pinecone.py`, `view_database.py`)
+- `tests/` — Comprehensive `unittest` + `tests/mocks.py` suite testing auth, 5-LLM failover, solver + LaTeX parsing, retrieval, SQLite migrations, practice, mock exams, readiness, and HTTP endpoints
+- `requirements.txt` (includes `streamlit>=1.35.0`, `tornado>=6.3`, `groq`, `pinecone`, `sentence-transformers`, `sympy`, `pypdf`, `python-dotenv`, `rapidocr-onnxruntime`, `pypdfium2`, `pillow`, `networkx`, `plotly`, `reportlab`, `pytest`)
+- `render.yaml`, `.env.example`, `.gitignore`, `run_web.ps1`, `README.md`
+
+---
+
+### 2. Exact UI Design & Bug Fixes to Enforce Strictly
+
+#### A. Layout, Colors & Navigation (`web/index.html` + `web/styles.css`)
+- **Two-zone layout (NO top navbar):** Collapsible dark midnight left sidebar (`#0F172A`, `76px` collapsed / `274px` expanded) + clean bright studio canvas (`#F8FAFC` background, `#FFFFFF` surface, `Plus Jakarta Sans` + `IBM Plex Mono`).
+- **Intentional 4-color accents:**
+  - Blue `#2563EB`: Chat Tutor & Study Notes
+  - Green `#059669`: Adaptive Practice & Answer Spotlight
+  - Orange `#EA580C`: Timed Mock Exam & countdown
+  - Purple `#7C3AED`: Exam Readiness & Revision Roadmap
+- **5 Workspace Views:**
+  1. `Chat Tutor` (empty centered hero + composer like ChatGPT/Gemini/Claude, switching into a multi-turn scrollable thread once messages start, with copy & "Switch LLM" per reply, plus collapsible verification/sources/calculations)
+  2. `Practice` (topic + Adaptive/Easy/Medium/Hard selector, MCQ/numeric input, optional hint, optional working steps for confirmed step-by-step mistake diagnosis)
+  3. `Mock Exam` (configurable title, subject mix, count, duration, negative marking, live countdown timer with auto-submit, color-coded clickable question palette, section-wise scorecard)
+  4. `Progress & Plan` (5-pillar Exam Readiness 0–100 score, weak-area jump buttons, spaced-repetition retention queue, interactive 5-question Revision Drill)
+  5. `Study Notes` (left topic note list + clean formatted Markdown + KaTeX right viewer—NOT raw `<pre>` text)
+
+#### B. CRITICAL FIX #1 — Collapsed Sidebar Email Overflow Bug
+Fix the sidebar footer CSS/HTML completely so email text NEVER leaks off-screen or overlaps when minimized (`76px`) OR expanded (`274px`):
+- In collapsed state (`.sidebar:not(.expanded)`):
+  - `.rail-label`, `.avatar-meta`, `.avatar-email`, `.avatar-name`, and `.footer-expanded-controls` MUST all explicitly have `display: none !important;` so ONLY the circular `.avatar-badge` (`32px × 32px` initials) renders centered in `.sidebar-footer` with a right-side hover tooltip.
+- In expanded state (`.sidebar.expanded`):
+  - `.rail-avatar-btn` MUST have `width: 100%; overflow: hidden; align-items: center;`.
+  - `.avatar-meta` MUST have `flex: 1; min-width: 0; overflow: hidden;`.
+  - `.avatar-name` and `.avatar-email` MUST have `width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;`.
+- Also clip `.sidebar` horizontally with `overflow-x: hidden;` when expanded (only allow tooltip overflow outside `.sidebar` when collapsed—never show `.avatar-meta` when collapsed).
+
+#### C. CRITICAL FIX #2 — All 5 LLM Providers Always Visible in Streamlit Cloud & Local
+Ensure **all 5 free LLM providers** ALWAYS appear in both the composer `<select id="solveProvider">` and the **Models & API Keys** modal—even on Streamlit Community Cloud, whether 0, 1, or 5 keys are configured:
+1. **Supported 5 providers in exact order (`SUPPORTED_LLM_PROVIDERS`):**
+   - `groq` — **Groq** (`GROQ_API_KEY`, default `openai/gpt-oss-120b`, models: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3-32b`, `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`)
+   - `gemini` — **Google Gemini** (`GEMINI_API_KEY`, default `gemini-2.5-flash`, models: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.0-flash`)
+   - `openrouter` — **OpenRouter (Free)** (`OPENROUTER_API_KEY`, default `meta-llama/llama-3.3-70b-instruct:free`, models: `meta-llama/llama-3.3-70b-instruct:free`, `qwen/qwen3-32b:free`, `google/gemma-3-27b-it:free`, `deepseek/deepseek-r1-0528:free`)
+   - `cerebras` — **Cerebras** (`CEREBRAS_API_KEY`, default `llama-3.3-70b`, models: `llama-3.3-70b`, `llama3.1-8b`, `qwen-3-32b`)
+   - `mistral` — **Mistral** (`MISTRAL_API_KEY`, default `mistral-small-latest`, models: `mistral-small-latest`, `open-mistral-nemo`)
+2. **Streamlit Cloud Secret Syncing (`streamlit_app.py`):**
+   - Read both `.env` AND `st.secrets` (recursively flattening nested tables if user organizes secrets under sections in Streamlit Cloud) into `os.environ` BEFORE calling `load_settings()`, `init_db()`, or `get_llm_providers_status()`.
+   - `load_settings()` in `core/config.py` must read `os.environ` dynamically each call so session keys entered in the UI or `st.secrets` apply immediately.
+3. **Frontend + Proxy Guarantee (`web/index.html`, `web/app.js`, `streamlit_app.py`):**
+   - Pre-populate `<select id="solveProvider">` in `index.html` with all 5 providers AND keep a client-side `DEFAULT_LLM_PROVIDERS` catalog in `app.js` so all 5 providers render immediately even if `/api/bootstrap` is still loading or degraded.
+   - In `streamlit_app.py`, configure Tornado `/_aiq_proxy/(.*)` cleanly AND verify CORS/XSRF/relative path handling so when hosted behind `https://*.streamlit.app` (including subpaths), `window.fetch('/api/...')` resolves accurately relative to Streamlit's base URL (using `window.parent.location` / `baseURI` awareness—NEVER hardcoding `http://127.0.0.1:8000` in cloud browser sessions). Also test `/api/bootstrap` and `/api/llm/providers` on startup and show a non-blocking banner if backend sync fails instead of silently locking to 1 provider.
+   - Support per-provider Model dropdown, Session API Key password input, live **Test** button, **Use This LLM** switch, **Auto-failover** toggle, and one-click **"Switch to [LLM] & Continue"** recovery when rate limits hit.
+   - Redact all 5 secret patterns (`gsk_`, `AIza`, `sk-`, `csk-`, `pcsk_`, `Bearer ...`) in `core/logging_utils.py`.
+
+#### D. CRITICAL FIX #3 — Zero Raw `$` / `$$` Symbols & Clean Answer Extraction
+1. **Backend (`core/solver.py` + `core/solver_modes.py`):**
+   - `_SYSTEM_PROMPT`: Require `$...$` to stay strictly on a single line (no newlines inside inline math), require `$$...$$` on clean standalone lines for display equations, and require `### Final Answer` to contain ONLY a single concise plain line with units (e.g., `72 km/h`, `Rs. 1,680`, `x = 3, 6`)—never bare `$$` or `\boxed{}`.
+   - `normalize_latex()`: Convert `\[...\]` → `$$\n...\n$$`, `\(...\)` → `$...$`, and collapse accidental line breaks inside inline `$...$` spans while protecting `$$...$$` blocks.
+   - `parse_response()`: When extracting `### Final Answer`, skip blank/fence lines (`$$`, `$`, `\[`, `\]`, `---`), strip outer `$$...$$` / `$...$`, unwrap `\boxed{...}`, convert `\text{...}` and `\frac{a}{b}` cleanly so `final_answer` is NEVER `"$$"` or malformed.
+2. **Frontend (`web/index.html`, `web/styles.css`, `web/app.js`):**
+   - Load KaTeX (`katex@0.16.11` CSS + JS) before `app.js`.
+   - Build a unified `formatProseMarkdown()` + `formatInlineWithMath()` + `formatAnswerSpotlight()` pipeline:
+     - Extract fenced code blocks (` ``` `) and multi-line `$$...$$` display math blocks BEFORE line splitting.
+     - IMPORTANT: Never pass extracted math strings containing `$$` directly as the replacement string to `String.prototype.replace()` (which treats `$$` as single `$`); use `.split(token).join(value)` or callback replacers.
+     - Render math using `window.katex.renderToString(...)` when loaded, WITH a pure-JS balanced-brace LaTeX-to-HTML fallback (`\frac`, `\dfrac`, `\sqrt`, `\text`, `\mathrm`, `\mathbf`, `\boxed`, `^{}`, `_{}`, `\times`, `\div`, `\pm`, `\le`, `\ge`, `\neq`, `\approx`, `\pi`, `\theta`, `\alpha`, `\beta`, `\to`, `\Rightarrow`, `%`) so raw `$`, `$$`, or `\frac` NEVER appear even offline.
+     - Guard currency `$` (e.g., `$50 and $60`) so plain dollar amounts are not misparsed as LaTeX.
+     - Format headings (`#`–`####`), ordered lists (`<ol>`), bullet lists (`<ul>`), blockquotes, horizontal rules, and Markdown tables cleanly.
+     - Apply math + Markdown rendering everywhere: Chat Tutor (`final_answer`, `solution`, `verification`, `multipath`), Socratic hints, Practice (questions, options, hints, diagnosis feedback, solution steps), Mock Exam (questions, options), Revision Drill, and Study Notes (`loadStudyNote`).
+
+---
+
+### 3. Core Backend Capabilities to Implement Cleanly
+1. **Strict 4-Subject Scope (`core/topics.py`)**: Quantitative Aptitude, Logical Reasoning, Verbal Aptitude, Mathematics; reject out-of-scope queries (Physics, Chemistry, Biology, History) deterministically before LLM calls.
+2. **Hybrid RAG (`core/retrieval.py`)**: Semantic embeddings (`sentence-transformers/all-mpnet-base-v2`, 768-d) + Pinecone query + keyword overlap reranking + local KB fallback when Pinecone is unconfigured so the app still functions smoothly out-of-the-box; sufficiency threshold gating (`INSUFFICIENT_CONTEXT`); inline `[1]`–`[N]` citation validation.
+3. **Exact Tool Calling (`core/calculator.py`, `core/solver.py`)**: AST-whitelisted Python `calculate` tool + SymPy `symbolic_math` tool (`solve`, `simplify`, `expand`, `factor`, `diff`, `integrate`, `limit`) wired into all OpenAI-compatible providers (`groq`, `gemini`, `openrouter`, `cerebras`, `mistral`), with automatic retry without `tools` if a community model returns HTTP 400/422 for tool schemas.
+4. **Local Email Auth (`core/auth.py`, `core/student_db.py`)**: SQLite (`data/aptitudeiq.db`) with versioned migrations + automatic pre-migration backups; salted `scrypt` password hashing, Sign up (with required Terms/Privacy checks, goal, recovery code), Log in (`aiq_session` token via `X-Session-Token` + `HttpOnly` cookie), Forgot Password reset via recovery code, isolated per-user chat history, practice attempts, mock exam sessions, and spaced-repetition state.
+5. **Assessment & Intelligence Engines**:
+   - `core/mistakes.py`, `core/adaptive.py`, `core/assessment.py`: Adaptive difficulty progression + verified answer checking (`evaluation.answers_match`) + confirmed vs probable step-by-step mistake diagnosis.
+   - `core/exam_engine.py`: Timed mock creation, palette state, negative marking, section breakdown.
+   - `core/revision_scheduler.py`, `core/concept_graph.py`, `core/readiness.py`: Ebbinghaus retention scheduling, prerequisite graph, 5-pillar weighted Readiness score + weak-area action plan.
+
+---
+
+### 4. Verification Requirements Before Finishing
+Before reporting completion:
+1. Run `python -m py_compile` on all Python entrypoints and `core/*.py`.
+2. Run `node --check web/app.js` and verify in Node (offline mode) that sample LaTeX (`$$\n\text{Speed} = \frac{\text{Distance}}{\text{Time}}\n$$`, `$1\ \n\text{m/s}= \frac{18}{5}\ \text{km/h}$`, and `$$72\ \text{km/h}$$`) renders with ZERO raw `$`, `\frac`, or `\text` leaks.
+3. Start `web_app.py` on a test port, verify `/api/health` and `/api/bootstrap` return HTTP `200` and all 5 LLM providers (`groq`, `gemini`, `openrouter`, `cerebras`, `mistral`).
+4. Run the entire offline unit test suite (`python -m unittest discover -s tests -v`) covering solver, 5-LLM failover, auth, web API, adaptive practice, mock exam, readiness, and DB migrations, ensuring 100% pass and zero secrets in `.gitignore`-tracked files.
