@@ -1084,6 +1084,7 @@ input[type="text"], input[type="email"], input[type="password"], textarea:not(.c
 .inline-alert.warning { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange); }
 .inline-alert.error   { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
 .inline-alert.info    { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple); }
+.failover-banner      { padding: 0.5rem 0.75rem; font-size: 0.82rem; line-height: 1.4; }
 
 .solution-prose { white-space: pre-wrap; font-size: 0.92rem; line-height: 1.65; }
 

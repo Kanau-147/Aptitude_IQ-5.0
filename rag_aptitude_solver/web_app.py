@@ -209,6 +209,8 @@ def _serialize_solve_result(
         "provider": res.provider,
         "model": res.model,
         "fallback_used": res.fallback_used,
+        "failover_notice": res.failover_notice,
+        "rate_limited_providers": list(res.rate_limited_providers or []),
         "rate_limited": bool(res.rate_limited),
         "failed_provider": res.failed_provider,
         "retrieval_ms": round(res.retrieval_ms, 1),

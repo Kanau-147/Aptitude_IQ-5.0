@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   BarChart3,
   BookOpen,
   Check,
@@ -449,6 +450,7 @@ export default function App() {
         provider_label: data.provider_label || '',
         model: data.model || pickedModel,
         failover_used: Boolean(data.failover_used),
+        failover_notice: typeof data.failover_notice === 'string' ? data.failover_notice : '',
         citations: Array.isArray(data.citations) ? data.citations : [],
         createdAt: new Date().toISOString(),
       };
@@ -734,6 +736,20 @@ export default function App() {
                           </div>
                         ) : (
                           <div className="w-full bg-white/95 border border-indigo-100 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
+                            {(m.failover_notice || m.failover_used) && (
+                              <div
+                                role="status"
+                                className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900"
+                              >
+                                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+                                <span>
+                                  <strong className="font-semibold">Model Switched: </strong>
+                                  {m.failover_notice ||
+                                    `Previous LLM reached its limit or was unavailable — automatically switched to ${m.provider_label || m.provider || 'backup provider'}${m.model ? ` (${formatModelName(m.model)})` : ''}.`}
+                                </span>
+                              </div>
+                            )}
+
                             <MarkdownText content={m.text} />
 
                             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">

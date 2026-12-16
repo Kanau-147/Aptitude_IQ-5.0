@@ -856,6 +856,11 @@ function buildAssistantTurnHtml(turn, turnIndex) {
   }
 
   const provTag = res.provider ? `${providerLabel(res.provider)}${res.fallback_used ? ' (auto-switched)' : ''}` : '';
+  const failoverBannerHtml = (res.failover_notice || res.fallback_used)
+    ? `<div class="inline-alert warning failover-banner" role="status"><strong>Model Switched:</strong> ${esc(
+        res.failover_notice || `Previous LLM reached its limit or was unavailable — automatically switched to ${providerLabel(res.provider)} (${formatModelDisplayName(res.model)}).`
+      )}</div>`
+    : '';
   const meta = [
     res.detected_subject,
     res.detected_topic,
@@ -892,6 +897,7 @@ function buildAssistantTurnHtml(turn, turnIndex) {
     <div class="msg-assistant">
       <div class="ai-avatar">IQ</div>
       <div class="ai-bubble">
+        ${failoverBannerHtml}
         ${res.final_answer ? `<div class="answer-spotlight"><div class="label">Answer</div><div class="value">${formatAnswerSpotlight(res.final_answer)}</div></div>` : ''}
         <div class="md-prose">${formatProseMarkdown(res.solution)}</div>
         ${renderMultiPathHtml(res.multipath)}

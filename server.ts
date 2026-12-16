@@ -1248,6 +1248,15 @@ ${kbContextBlock}`;
       ? normalizeProviderId(requestedProvider)
       : (requestedModel ? inferProviderForModel(requestedModel) : null) || getPrimaryProviderId();
 
+    const rateLimitedLabels: string[] = [];
+    const unavailableLabels: string[] = [];
+    const addUnique = (arr: string[], label: string) => {
+      if (label && !arr.includes(label)) arr.push(label);
+    };
+    if (queue[0] && queue[0].provider !== intendedPrimary && (providerCooldownUntil.get(intendedPrimary) || 0) > Date.now()) {
+      addUnique(rateLimitedLabels, PROVIDER_CATALOG[intendedPrimary].label);
+    }
+
     let answerText = '';
     let usedProvider: LlmProviderId = queue[0].provider;
     let usedModel = queue[0].models[0];
@@ -1304,18 +1313,22 @@ ${kbContextBlock}`;
             lastErr = err;
             if (isAuthError(err)) {
               providerAuthFailed = true;
+              addUnique(unavailableLabels, PROVIDER_CATALOG[prov].label);
               break;
             }
             if (isRateLimitError(err)) {
               providerCooldownUntil.set(prov, Date.now() + 120_000);
+              addUnique(rateLimitedLabels, PROVIDER_CATALOG[prov].label);
               break;
             }
             const msgLower = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
             if (msgLower.includes('fetch failed') || msgLower.includes('enotfound') || msgLower.includes('econnrefused')) {
               providerNetworkFailed = true;
+              addUnique(unavailableLabels, PROVIDER_CATALOG[prov].label);
               break;
             }
             if (!isRetryableLlmError(err)) {
+              addUnique(unavailableLabels, PROVIDER_CATALOG[prov].label);
               break;
             }
             if (attempt === 0) {
@@ -1328,6 +1341,9 @@ ${kbContextBlock}`;
         }
       }
       if (answerText) break;
+      if (!providerAuthFailed && !providerNetworkFailed && !rateLimitedLabels.includes(PROVIDER_CATALOG[prov].label)) {
+        addUnique(unavailableLabels, PROVIDER_CATALOG[prov].label);
+      }
     }
 
     if (!answerText) {
@@ -1338,12 +1354,25 @@ ${kbContextBlock}`;
       return;
     }
 
+    const usedLabel = PROVIDER_CATALOG[usedProvider].label;
+    let failoverNotice = '';
+    if (rateLimitedLabels.length > 0 && (usedProvider !== intendedPrimary || rateLimitedLabels.includes(usedLabel))) {
+      failoverNotice = `${rateLimitedLabels.join(', ')} reached its limit — automatically switched to ${usedLabel} (${usedModel}).`;
+    } else if (usedProvider !== intendedPrimary) {
+      const fromLabel = unavailableLabels[0] || PROVIDER_CATALOG[intendedPrimary].label;
+      failoverNotice = `${fromLabel} was unavailable — automatically switched to ${usedLabel} (${usedModel}).`;
+    } else if (requestedModel && usedModel !== requestedModel) {
+      failoverNotice = `${requestedModel} reached its limit or was unavailable — automatically switched to ${usedModel}.`;
+    }
+
     res.json({
       ok: true,
       provider: usedProvider,
-      provider_label: PROVIDER_CATALOG[usedProvider].label,
+      provider_label: usedLabel,
       model: usedModel,
-      failover_used: usedProvider !== intendedPrimary,
+      failover_used: usedProvider !== intendedPrimary || Boolean(failoverNotice),
+      failover_notice: failoverNotice,
+      rate_limited_providers: rateLimitedLabels,
       mode,
       answer: answerText,
       citations: kbHits.map((h) => ({

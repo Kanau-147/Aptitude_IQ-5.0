@@ -143,6 +143,8 @@ class SolveResult:
     provider: str = ""
     rate_limited: bool = False
     failed_provider: str = ""
+    failover_notice: str = ""
+    rate_limited_providers: list[str] = field(default_factory=list)
 
 
 def _chunk_to_source(chunk: RetrievedChunk) -> Source:
@@ -503,6 +505,8 @@ def answer(
     model_used = ""
     provider_used = ""
     fallback_used = False
+    failover_notice = ""
+    rate_limited_providers: list[str] = []
 
     try:
         for _round in range(6):
@@ -518,6 +522,11 @@ def answer(
             model_used = llm_resp.model_used
             provider_used = llm_resp.provider_used
             fallback_used = fallback_used or llm_resp.fallback_triggered
+            if llm_resp.failover_notice and not failover_notice:
+                failover_notice = llm_resp.failover_notice
+            for rlp in llm_resp.rate_limited_providers or []:
+                if rlp not in rate_limited_providers:
+                    rate_limited_providers.append(rlp)
             msg = llm_resp.message
             tool_calls = getattr(msg, "tool_calls", None) or []
 
@@ -536,6 +545,8 @@ def answer(
                         model=model_used,
                         provider=provider_used,
                         fallback_used=fallback_used,
+                        failover_notice=failover_notice,
+                        rate_limited_providers=rate_limited_providers,
                         retrieval_ms=prepared.retrieval_ms,
                         total_ms=round((time.perf_counter() - start_ts) * 1000, 1),
                         message=(
@@ -559,6 +570,8 @@ def answer(
                     model=model_used,
                     provider=provider_used,
                     fallback_used=fallback_used,
+                    failover_notice=failover_notice,
+                    rate_limited_providers=rate_limited_providers,
                     retrieval_ms=prepared.retrieval_ms,
                     total_ms=round((time.perf_counter() - start_ts) * 1000, 1),
                     citation_warnings=cit_warnings,

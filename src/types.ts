@@ -34,6 +34,7 @@ export interface ChatMessage {
   provider_label?: string;
   model?: string;
   failover_used?: boolean;
+  failover_notice?: string;
   citations?: CitationItem[];
   imagePreview?: string;
   createdAt: string;

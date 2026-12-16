@@ -69,6 +69,8 @@ class LLMResponse:
     provider_used: str = "groq"
     provider_switched: bool = False
     failover_chain: list[str] = field(default_factory=list)
+    rate_limited_providers: list[str] = field(default_factory=list)
+    failover_notice: str = ""
 
 
 def _record_provider_status(
@@ -563,6 +565,12 @@ def chat_completion_with_fallback(
                         groq_client=client,
                         settings_obj=s,
                     )
+                    notice = ""
+                    if idx > 0:
+                        if saw_rate_limit:
+                            notice = f"{candidates[0]} reached its limit — automatically switched to {model_name}."
+                        else:
+                            notice = f"{candidates[0]} was unavailable — automatically switched to {model_name}."
                     return LLMResponse(
                         message=msg,
                         model_used=model_name,
@@ -571,6 +579,8 @@ def chat_completion_with_fallback(
                         provider_used="groq",
                         provider_switched=False,
                         failover_chain=[f"groq:{model_name}"],
+                        rate_limited_providers=["Groq"] if (idx > 0 and saw_rate_limit) else [],
+                        failover_notice=notice,
                     )
                 except Exception as exc:
                     if _is_permanent_auth_error(exc):
@@ -617,7 +627,9 @@ def chat_completion_with_fallback(
             "No LLM API keys are configured. Add GROQ_API_KEY (or GEMINI_API_KEY, OPENROUTER_API_KEY, or MISTRAL_API_KEY) in Secrets or .env."
         )
 
+    rate_limited_labels: list[str] = []
     # During automatic failover, prefer providers not currently in active cooldown
+    intended_primary = normalize_provider_name(preferred_provider or s.llm_provider)
     if use_failover and len(providers_to_try) > 1:
         ready_first = [p for p in providers_to_try if _is_provider_in_cooldown(p) <= 0.0]
         cooled = [p for p in providers_to_try if _is_provider_in_cooldown(p) > 0.0]
@@ -627,6 +639,8 @@ def chat_completion_with_fallback(
                 # Honor user's explicit pick first even if previously cooled down
                 cooled = [p for p in cooled if p != explicit]
                 ready_first = [explicit] + [p for p in ready_first if p != explicit]
+        elif intended_primary in cooled:
+            rate_limited_labels.append(str(PROVIDER_CATALOG[intended_primary]["label"]))
         providers_to_try = ready_first + cooled
 
     auth_errors: list[str] = []
@@ -652,14 +666,31 @@ def chat_completion_with_fallback(
                         settings_obj=s,
                     )
                     _record_provider_status(provider, "ready")
+                    switched_provider = prov_idx > 0 or provider != intended_primary
+                    notice = ""
+                    if rate_limited_labels and (switched_provider or mod_idx > 0):
+                        notice = (
+                            f"{', '.join(rate_limited_labels)} reached its limit — "
+                            f"automatically switched to {provider_label} ({model_name})."
+                        )
+                    elif switched_provider:
+                        from_lbl = PROVIDER_CATALOG.get(intended_primary, {}).get("label", intended_primary)
+                        notice = f"{from_lbl} was unavailable — automatically switched to {provider_label} ({model_name})."
+                    elif mod_idx > 0:
+                        notice = (
+                            f"{candidates[0]} reached its limit or was unavailable — "
+                            f"automatically switched to {model_name}."
+                        )
                     return LLMResponse(
                         message=msg,
                         model_used=model_name,
                         attempts=attempts,
-                        fallback_triggered=(prov_idx > 0 or mod_idx > 0),
+                        fallback_triggered=(prov_idx > 0 or mod_idx > 0 or provider != intended_primary),
                         provider_used=provider,
-                        provider_switched=(prov_idx > 0),
+                        provider_switched=switched_provider,
                         failover_chain=failover_chain,
+                        rate_limited_providers=list(rate_limited_labels),
+                        failover_notice=notice,
                     )
                 except Exception as exc:
                     if _is_permanent_auth_error(exc):
@@ -674,6 +705,8 @@ def chat_completion_with_fallback(
                         provider_rate_limited = True
                         last_rate_provider = provider
                         last_rate_model = model_name
+                        if provider_label not in rate_limited_labels:
+                            rate_limited_labels.append(str(provider_label))
 
                     err_summary = f"{provider}/{model_name}: {redact_secrets(str(exc))}"
                     errors.append(err_summary)
