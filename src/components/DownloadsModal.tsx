@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Clipboard, Download, X } from 'lucide-react';
+import { Check, Clipboard, Download, FileText, X } from 'lucide-react';
 
 interface DownloadsModalProps {
   open: boolean;
@@ -14,8 +14,12 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ open, onClose })
 
   if (!open) return null;
 
-  const triggerZipDownload = (
-    filename: 'AptitudeIQ_Streamlit_Project.zip' | 'AptitudeIQ_Windows_Release.zip' | 'AptitudeIQ_New_Files_Update.zip',
+  const triggerDownload = (
+    filename:
+      | 'AptitudeIQ_Project_Technical_Documentation.pdf'
+      | 'AptitudeIQ_Streamlit_Project.zip'
+      | 'AptitudeIQ_Windows_Release.zip'
+      | 'AptitudeIQ_New_Files_Update.zip',
   ) => {
     setDownloading(filename);
     try {
@@ -51,10 +55,10 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ open, onClose })
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="downloadsHeading" className="text-lg font-semibold text-slate-900">
-              Desktop Source &amp; Streamlit Main Project
+              Project Report PDF &amp; Desktop Source
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Download the complete Python + Streamlit project with the exact web UI, KaTeX math rendering, and 4-LLM routing ready to push to a new repository.
+              Download the complete Technical Documentation &amp; Viva Guide PDF (architecture, algorithms, tools, frontend &amp; backend) or the Python + Streamlit source ZIPs.
             </p>
           </div>
           <button
@@ -70,7 +74,17 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ open, onClose })
         <button
           type="button"
           disabled={Boolean(downloading)}
-          onClick={() => triggerZipDownload('AptitudeIQ_Streamlit_Project.zip')}
+          onClick={() => triggerDownload('AptitudeIQ_Project_Technical_Documentation.pdf')}
+          className="w-full min-h-[48px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-xs"
+        >
+          <FileText className="h-4 w-4 shrink-0" />
+          <span>Download Project Technical Report &amp; Viva PDF (6 Pages)</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={Boolean(downloading)}
+          onClick={() => triggerDownload('AptitudeIQ_Streamlit_Project.zip')}
           className="w-full min-h-[48px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
         >
           <Download className="h-4 w-4 shrink-0" />
@@ -81,7 +95,7 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ open, onClose })
           <button
             type="button"
             disabled={Boolean(downloading)}
-            onClick={() => triggerZipDownload('AptitudeIQ_Windows_Release.zip')}
+            onClick={() => triggerDownload('AptitudeIQ_Windows_Release.zip')}
             className="min-h-[48px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
           >
             <Download className="h-4 w-4 shrink-0" />
@@ -91,7 +105,7 @@ export const DownloadsModal: React.FC<DownloadsModalProps> = ({ open, onClose })
           <button
             type="button"
             disabled={Boolean(downloading)}
-            onClick={() => triggerZipDownload('AptitudeIQ_New_Files_Update.zip')}
+            onClick={() => triggerDownload('AptitudeIQ_New_Files_Update.zip')}
             className="min-h-[48px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors"
           >
             <Download className="h-4 w-4 shrink-0" />
