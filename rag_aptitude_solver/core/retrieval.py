@@ -355,13 +355,14 @@ def retrieve(
 
     topic_info = detect_topic(question)
     if index is None and query_vector is None and not s.is_pinecone_configured():
+        local_threshold = min(threshold, 0.24)
         return _retrieve_local_kb(
             question,
             s=s,
             scope=active_scope,
             subject_filter=subject_filter,
             top_k=k,
-            threshold=threshold,
+            threshold=local_threshold,
             topic_info=topic_info,
             started=started,
         )

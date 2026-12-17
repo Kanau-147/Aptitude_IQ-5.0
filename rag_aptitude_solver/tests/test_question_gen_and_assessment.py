@@ -176,7 +176,8 @@ class TestQuestionGenAndAssessment(unittest.TestCase):
 
         val = validate_practice_bank()
         self.assertTrue(val["ok"], f"Practice bank validation errors: {val['errors']}")
-        self.assertEqual(val["count"], 67)
+        self.assertGreaterEqual(val["count"], 100)
+        self.assertEqual(val["count"], len(load_practice_bank()))
         self.assertEqual(set(val["subjects"].keys()), {"Quantitative Aptitude", "Logical Reasoning", "Verbal Aptitude", "Mathematics"})
 
         groq_unused = FakeGroqClient([])

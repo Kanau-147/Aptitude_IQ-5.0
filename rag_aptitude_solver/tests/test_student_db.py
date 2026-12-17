@@ -178,11 +178,15 @@ class TestStudentDB(unittest.TestCase):
             self.assertEqual(gen[0]["approval_status"], "approved")
 
             # Verify question_bank synced idempotently from practice_bank.json
+            from core.assessment import load_practice_bank
+
+            expected_count = len(load_practice_bank())
+            self.assertGreaterEqual(expected_count, 100)
             qb_first = list_question_bank(db_path=legacy_db)
-            self.assertEqual(len(qb_first), 67)
+            self.assertEqual(len(qb_first), expected_count)
             sync_practice_bank_to_db(legacy_db)
             qb_second = list_question_bank(db_path=legacy_db)
-            self.assertEqual(len(qb_second), 67)
+            self.assertEqual(len(qb_second), expected_count)
 
     def test_mistake_records_learning_paths_and_revision_schedule(self):
         from core.student_db import (
