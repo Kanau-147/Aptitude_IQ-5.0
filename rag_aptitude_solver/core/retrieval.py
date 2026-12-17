@@ -13,6 +13,7 @@ from core.topics import (
     APPROVED_SUBJECTS,
     CORE_SUBJECT_CATEGORIES,
     detect_topic,
+    detect_topics,
     is_note_verified,
     normalize_subject,
     subject_filter_values,
@@ -155,15 +156,18 @@ def rerank_hybrid(
     candidates: list[RetrievedChunk],
     detected_topic: str,
     top_k: int,
+    detected_topics: list[str] | None = None,
 ) -> list[RetrievedChunk]:
-    """Deduplicate and re-rank retrieved candidates using vector similarity + keyword overlap + curated priority."""
+    """Deduplicate and re-rank retrieved candidates using vector similarity + keyword overlap + multi-topic diversity."""
     query_tokens = tokenize_keywords(query)
     deduped: dict[str, RetrievedChunk] = {}
+    topic_targets = [t.lower() for t in (detected_topics or [detected_topic]) if t]
 
     for c in candidates:
         key = c.chunk_id or c.text[:120]
         kw = compute_keyword_overlap(query_tokens, c.text, c.topic, c.section)
-        topic_bonus = 0.04 if detected_topic.lower() in c.topic.lower() else 0.0
+        header_and_body = f"{c.section} {c.text[:240]}".lower()
+        topic_bonus = 0.04 if any(t in header_and_body or t in c.topic.lower() for t in topic_targets) else 0.0
         note_bonus = 0.05 if c.is_curated_note else 0.0
         hybrid = (0.78 * c.vector_score) + (0.17 * kw) + topic_bonus + note_bonus
 
@@ -188,7 +192,29 @@ def rerank_hybrid(
             deduped[key] = updated
 
     ranked = sorted(deduped.values(), key=lambda x: x.hybrid_score, reverse=True)
-    return ranked[:top_k]
+    if len(topic_targets) <= 1 or len(ranked) <= top_k:
+        return ranked[:top_k]
+
+    # Diversity pass for multi-topic queries: take top chunk per source first, then fill up to top_k
+    selected: list[RetrievedChunk] = []
+    seen_ids: set[str] = set()
+    seen_sources: set[str] = set()
+    for c in ranked:
+        src_key = c.source or c.topic
+        if src_key not in seen_sources:
+            seen_sources.add(src_key)
+            selected.append(c)
+            seen_ids.add(c.chunk_id or c.text[:120])
+            if len(selected) >= top_k:
+                return selected
+    for c in ranked:
+        cid = c.chunk_id or c.text[:120]
+        if cid not in seen_ids:
+            selected.append(c)
+            seen_ids.add(cid)
+            if len(selected) >= top_k:
+                break
+    return selected
 
 
 def _stem_token(tok: str) -> str:
@@ -253,6 +279,7 @@ def _retrieve_local_kb(
     top_k: int,
     threshold: float,
     topic_info: dict[str, Any],
+    all_topics: list[dict[str, Any]],
     started: float,
 ) -> RetrievalOutput:
     raw_chunks = _load_local_kb_chunks(s.kb_dir)
@@ -260,7 +287,13 @@ def _retrieve_local_kb(
     q_stems = {_stem_token(t) for t in q_tokens}
     detected_topic = topic_info["topic"]
     detected_subject = topic_info["subject"]
-    topic_kw_stems = {_stem_token(t) for t in tokenize_keywords(" ".join(topic_info.get("matched_keywords") or []))}
+    topic_names = [t["topic"] for t in all_topics]
+    topic_kw_stems = {
+        _stem_token(tok)
+        for t in all_topics
+        for tok in tokenize_keywords(" ".join(t.get("matched_keywords") or []))
+    }
+    effective_top_k = max(top_k, 8) if len(all_topics) > 1 else top_k
 
     target_subj = ""
     if subject_filter and subject_filter != "all":
@@ -278,21 +311,26 @@ def _retrieve_local_kb(
 
         body_tokens = tokenize_keywords(item["text"])
         body_stems = {_stem_token(t) for t in body_tokens}
+        section_tokens = tokenize_keywords(item["section"])
+        section_stems = {_stem_token(t) for t in section_tokens}
         header_tokens = tokenize_keywords(f"{item['topic']} {item['section']} {item['source']}")
         header_stems = {_stem_token(t) for t in header_tokens}
 
         body_hits = len(q_stems & body_stems)
+        section_hits = len(q_stems & section_stems)
         header_hits = len(q_stems & header_stems)
-        overlap = min(1.0, (body_hits + 0.7 * header_hits) / max(len(q_stems), 1)) if q_stems else 0.0
+        overlap = min(1.0, (body_hits + 0.9 * section_hits + 0.4 * header_hits) / max(min(len(q_stems), 12), 1)) if q_stems else 0.0
 
+        section_and_lead = f"{item['section']} {item['text'][:240]}".lower()
         topic_matched = (
-            detected_topic.lower() in f"{item['topic']} {item['section']} {item['text'][:160]}".lower()
-            or bool(topic_kw_stems & header_stems)
+            any(t.lower() in section_and_lead for t in topic_names)
+            or bool(topic_kw_stems & section_stems)
+            or (bool(topic_kw_stems & header_stems) and body_hits >= 1)
         )
-        topic_boost = 0.28 if topic_matched else (0.08 if subj == detected_subject and body_hits >= 1 else 0.0)
-        sim_score = round(min(0.95, (0.68 * overlap) + topic_boost), 4)
+        topic_boost = 0.24 if topic_matched else (0.08 if subj == detected_subject and body_hits >= 2 else 0.0)
+        sim_score = round(min(0.95, (0.70 * overlap) + topic_boost), 4)
 
-        if body_hits == 0 and header_hits == 0 and not topic_matched:
+        if body_hits == 0 and section_hits == 0 and not topic_matched:
             sim_score = 0.0
 
         candidates.append(
@@ -314,7 +352,11 @@ def _retrieve_local_kb(
         )
 
     passing = [c for c in candidates if c.vector_score >= threshold]
-    ranked = rerank_hybrid(question, passing, detected_topic, top_k) if passing else []
+    ranked = (
+        rerank_hybrid(question, passing, detected_topic, effective_top_k, detected_topics=topic_names)
+        if passing
+        else []
+    )
     best_score = max((c.vector_score for c in candidates), default=0.0)
     confidence, conf_reason = calibrate_confidence(ranked, threshold, s.high_confidence)
     warnings = ["Pinecone is not configured; using built-in local study notes for RAG retrieval."]
@@ -353,7 +395,11 @@ def retrieve(
     threshold = s.min_score if min_score is None else min_score
     active_scope = (scope or s.search_scope or "all").lower()
 
-    topic_info = detect_topic(question)
+    all_topics = detect_topics(question, limit=4)
+    topic_info = all_topics[0] if all_topics else detect_topic(question)
+    topic_names = [t["topic"] for t in all_topics]
+    effective_k = max(k, 8) if len(topic_names) > 1 else k
+
     if index is None and query_vector is None and not s.is_pinecone_configured():
         local_threshold = min(threshold, 0.24)
         return _retrieve_local_kb(
@@ -361,15 +407,29 @@ def retrieve(
             s=s,
             scope=active_scope,
             subject_filter=subject_filter,
-            top_k=k,
+            top_k=effective_k,
             threshold=local_threshold,
             topic_info=topic_info,
+            all_topics=all_topics,
             started=started,
         )
 
-    vec = query_vector if query_vector is not None else embed([question])[0]
     idx = index or get_index()
     ns = s.pinecone_namespace
+
+    # Build multi-topic sub-queries for long/multi-part questions when running real embeddings
+    query_texts = [question]
+    if query_vector is None and len(topic_names) > 1:
+        for t in topic_names[1:3]:
+            kws = " ".join((t.get("matched_keywords") or [])[:4])
+            query_texts.append(f"{t['topic']} formula method {kws}".strip())
+
+    if query_vector is not None:
+        query_vectors = [query_vector]
+    else:
+        query_vectors = embed(query_texts)
+
+    vec = query_vectors[0]
 
     # 1. Query curated notes specifically
     note_filter: dict[str, Any] = {"chunk": {"$gte": 0}}
@@ -380,7 +440,7 @@ def retrieve(
     note_res = with_retry(
         lambda: idx.query(
             vector=vec,
-            top_k=max(4, k),
+            top_k=max(6, effective_k),
             include_metadata=True,
             namespace=ns,
             filter=note_filter,
@@ -398,7 +458,7 @@ def retrieve(
 
     broad_kwargs: dict[str, Any] = {
         "vector": vec,
-        "top_k": max(6, k + 2),
+        "top_k": max(6, effective_k + 2),
         "include_metadata": True,
         "namespace": ns,
     }
@@ -412,6 +472,20 @@ def retrieve(
 
     candidates = [_match_to_chunk(m) for m in (getattr(note_res, "matches", None) or [])]
     candidates.extend(_match_to_chunk(m) for m in (getattr(broad_res, "matches", None) or []))
+
+    # Secondary sub-topic queries so multi-topic prompts pull formulas for every sub-part
+    for sub_vec in query_vectors[1:]:
+        sub_res = with_retry(
+            lambda sv=sub_vec: idx.query(
+                vector=sv,
+                top_k=3,
+                include_metadata=True,
+                namespace=ns,
+                filter=note_filter,
+            ),
+            operation="pinecone.query_subtopic",
+        )
+        candidates.extend(_match_to_chunk(m) for m in (getattr(sub_res, "matches", None) or []))
 
     # Enforce approved-subject / core scope filter locally as well
     if active_scope == "core":
@@ -430,7 +504,11 @@ def retrieve(
 
     # Filter out obviously below-threshold records before final ranking unless keeping diagnostic info
     passing = [c for c in candidates if c.vector_score >= threshold]
-    ranked = rerank_hybrid(question, passing, topic_info["topic"], k) if passing else []
+    ranked = (
+        rerank_hybrid(question, passing, topic_info["topic"], effective_k, detected_topics=topic_names)
+        if passing
+        else []
+    )
 
     best_vector_score = max((c.vector_score for c in candidates), default=0.0)
     best_note_score = max((c.vector_score for c in candidates if c.is_curated_note), default=0.0)

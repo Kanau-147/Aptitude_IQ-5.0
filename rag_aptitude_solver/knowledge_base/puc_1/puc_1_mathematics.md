@@ -6,9 +6,10 @@
 - Number of relations from $A$ ($m$ elements) to $B$ ($n$ elements) $= 2^{mn}$.
 
 ## Trigonometric Functions & Identities
-- Radians to Degrees: $180^\circ = \pi \text{ rad}$.
+- Radians to Degrees: $180^\circ = \pi \text{ rad}$. Quadrant sign rule (`ASTC`): All positive in QI, $\sin/\csc$ in QII, $\tan/\cot$ in QIII, $\cos/\sec$ in QIV.
 - Sum & Difference: $\sin(A \pm B) = \sin A \cos B \pm \cos A \sin B$; $\cos(A \pm B) = \cos A \cos B \mp \sin A \sin B$.
 - Double Angle: $\sin 2\theta = 2\sin\theta\cos\theta$; $\cos 2\theta = \cos^2\theta - \sin^2\theta = 2\cos^2\theta - 1 = 1 - 2\sin^2\theta$.
+- General Solutions ($n \in \mathbb{Z}$): $\sin\theta = \sin\alpha \implies \theta = n\pi + (-1)^n \alpha$; $\cos\theta = \cos\alpha \implies \theta = 2n\pi \pm \alpha$; $\tan\theta = \tan\alpha \implies \theta = n\pi + \alpha$.
 
 ## Complex Numbers, Linear Inequalities and Binomial Theorem
 - $i^2 = -1$, $i^3 = -i$, $i^4 = 1$; for $z = a + ib$, modulus $|z| = \sqrt{a^2 + b^2}$, conjugate $\bar{z} = a - ib$, $z \bar{z} = |z|^2$.

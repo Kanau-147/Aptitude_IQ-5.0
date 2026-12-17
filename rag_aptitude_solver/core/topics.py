@@ -95,7 +95,24 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
     (
         "Time and Work",
         "Quantitative Aptitude",
-        ("piece of work", "working together", "days alone", "man-days", "efficiency", "finish a work", "complete a job", "complete a task"),
+        (
+            "piece of work",
+            "working together",
+            "days alone",
+            "man-days",
+            "efficiency",
+            "finish a work",
+            "complete a job",
+            "complete a task",
+            "maintenance break",
+            "stops working",
+            "works continuously",
+            "duty cycle",
+            "non-defective",
+            "defective",
+            "production cycle",
+            "hourly rate",
+        ),
     ),
     (
         "Problems on Trains",
@@ -135,17 +152,35 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
     (
         "Probability",
         "Quantitative Aptitude",
-        ("probability", "dice", "coin", "deck", "cards", "drawn at random", "chances"),
+        (
+            "probability",
+            "dice",
+            "coin",
+            "deck",
+            "cards",
+            "drawn at random",
+            "randomly selected",
+            "non-defective",
+            "defective",
+            "exactly 2",
+            "at least one",
+            "chances",
+        ),
     ),
     (
         "HCF and LCM",
         "Quantitative Aptitude",
-        ("hcf", "lcm", "gcd", "greatest number that divides", "least number divisible", "leaves a remainder"),
+        ("hcf", "lcm", "gcd", "greatest number that divides", "least number divisible", "leaves a remainder", "production cycles"),
     ),
     (
         "Number System & Fractions",
         "Quantitative Aptitude",
         ("divisible", "divisibility", "prime factor", "unit digit", "bodmas", "fraction", "simplification"),
+    ),
+    (
+        "Logarithms, Surds and Venn Diagrams",
+        "Quantitative Aptitude",
+        ("logarithm", "log_", "log10", "surd", "rationalize", "venn diagram", "indices", "exponents"),
     ),
     (
         "Clocks and Calendars",
@@ -165,7 +200,7 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
     (
         "Mensuration",
         "Quantitative Aptitude",
-        ("mensuration", "surface area", "lateral area", "volume of", "cylinder", "cone", "sphere", "cuboid"),
+        ("mensuration", "surface area", "lateral area", "volume of", "cylinder", "cone", "sphere", "cuboid", "frustum", "heron"),
     ),
     (
         "Data Interpretation",
@@ -173,6 +208,11 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
         ("table", "bar chart", "pie chart", "data interpretation", "line graph"),
     ),
     # Logical Reasoning
+    (
+        "Data Sufficiency and Cubes",
+        "Logical Reasoning",
+        ("statement i", "statement ii", "data sufficiency", "cube painted", "minimum cuts", "order and ranking", "from the left", "from the right"),
+    ),
     (
         "Number Series",
         "Logical Reasoning",
@@ -315,6 +355,16 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
         "Discrete Mathematics and Distributions",
         "Mathematics",
         ("tautology", "contradiction", "quantifier", "propositional logic", "hasse diagram", "poset", "pigeonhole", "recurrence relation", "eulerian", "hamiltonian", "poisson distribution", "normal distribution", "binomial distribution", "random variable"),
+    ),
+    (
+        "Engineering Calculus and Special Functions",
+        "Mathematics",
+        ("gamma function", "beta function", "wallis", "leibniz theorem", "maclaurin", "taylor series", "nth derivative"),
+    ),
+    (
+        "Engineering Statistics and Markov Chains",
+        "Mathematics",
+        ("karl pearson", "correlation coefficient", "regression", "rank correlation", "spearman", "t-test", "z-test", "chi-square", "markov", "transition matrix", "least squares"),
     ),
     (
         "Statistics",
@@ -500,7 +550,7 @@ def subject_filter_values(canonical_subject: str) -> list[str]:
 
 
 def detect_topic(question: str) -> dict[str, Any]:
-    """Detect probable topic, canonical subject category, and matched keywords before retrieval."""
+    """Detect probable primary topic, canonical subject category, and matched keywords before retrieval."""
     lowered = f" {question.lower()} "
     best_topic = "General Aptitude / Mathematics"
     best_subject = "Quantitative Aptitude"
@@ -522,6 +572,20 @@ def detect_topic(question: str) -> dict[str, Any]:
         "subject": best_subject,
         "matched_keywords": best_hits,
     }
+
+
+def detect_topics(question: str, limit: int = 4) -> list[dict[str, Any]]:
+    """Return all matching topics ranked by keyword hits so multi-topic questions retrieve every needed formula."""
+    lowered = f" {question.lower()} "
+    matches: list[dict[str, Any]] = []
+    for topic, subject, keywords in TOPIC_RULES:
+        hits = [kw.strip() for kw in keywords if kw in lowered]
+        if hits:
+            matches.append({"topic": topic, "subject": subject, "matched_keywords": hits})
+    matches.sort(key=lambda x: len(x["matched_keywords"]), reverse=True)
+    if not matches:
+        matches.append(detect_topic(question))
+    return matches[:limit]
 
 
 def check_subject_scope(

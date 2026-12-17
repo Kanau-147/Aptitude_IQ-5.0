@@ -1,29 +1,230 @@
 {
-  "ages_and_partnerships.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for placement syllabus."},
-  "averages_and_hcf_lcm.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for placement syllabus."},
-  "class_9_10_mathematics.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Class 9-10 mathematics syllabus."},
-  "data_interpretation_and_calendars.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for placement syllabus."},
-  "engineering_differential_equations.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "engineering_discrete_math_and_probability.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "engineering_laplace_fourier_and_z_transforms.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "engineering_linear_algebra_eigenvalues.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "engineering_multivariable_calculus_and_vector_calc.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "engineering_numerical_methods_and_complex_analysis.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for Engineering Mathematics syllabus."},
-  "grammar_voice_and_comprehension.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for verbal aptitude syllabus."},
-  "logical_reasoning_and_series.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for logical reasoning syllabus."},
-  "mensuration_and_geometry.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "mixtures_and_alligations.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "number_system_and_divisibility.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "percentages.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "permutations_probability_clocks.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "profit_and_loss.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "puc_1_mathematics.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for 1st PUC mathematics syllabus."},
-  "puc_2_mathematics.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for 2nd PUC mathematics syllabus."},
-  "ratio_and_proportion.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "simple_and_compound_interest.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "stocks_shares_races.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "syllogisms_seating_and_puzzles.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for logical reasoning syllabus."},
-  "time_and_work.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "time_speed_and_distance.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for quantitative aptitude syllabus."},
-  "verbal_ability.md": {"verified": true, "reviewer": "Project Review Committee", "reviewed_at": "2026-12-16", "notes": "Reviewed and verified for verbal aptitude syllabus."}
+  "ages_and_partnerships.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "averages_and_hcf_lcm.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "class_9_10_mathematics.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for class 9 10 syllabus."
+  },
+  "class_9_10_mensuration_statistics_heron.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for class 9 10 syllabus."
+  },
+  "data_interpretation_and_calendars.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "engineering_calculus_series_and_special_functions.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_differential_equations.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_discrete_math_and_probability.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_laplace_fourier_and_z_transforms.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_linear_algebra_eigenvalues.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_matrices_systems_and_svd.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_multivariable_calculus_and_vector_calc.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_numerical_methods_and_complex_analysis.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_statistics_regression_and_markov.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_vector_calculus_and_pde_applications.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "grammar_voice_and_comprehension.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for verbal syllabus."
+  },
+  "logical_reasoning_and_series.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for reasoning syllabus."
+  },
+  "mensuration_and_geometry.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "mixtures_and_alligations.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "number_system_and_divisibility.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "percentages.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "permutations_probability_clocks.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "production_schedules_and_yield.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "profit_and_loss.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "puc_1_conics_permutations_statistics_3d.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for puc 1 syllabus."
+  },
+  "puc_1_mathematics.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for puc 1 syllabus."
+  },
+  "puc_2_linear_programming_continuity_vectors_3d.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for puc 2 syllabus."
+  },
+  "puc_2_mathematics.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for puc 2 syllabus."
+  },
+  "puzzles_cubes_venn_and_data_sufficiency.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for reasoning syllabus."
+  },
+  "quadratic_inequalities_and_functions.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "ratio_and_proportion.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "set_theory_venn_and_logarithms.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "simple_and_compound_interest.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "stocks_shares_races.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "syllogisms_seating_and_puzzles.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for reasoning syllabus."
+  },
+  "time_and_work.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "time_speed_and_distance.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
+  },
+  "verbal_ability.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for verbal syllabus."
+  }
 }

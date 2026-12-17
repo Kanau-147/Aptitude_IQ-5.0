@@ -274,7 +274,7 @@ function loadPracticeBank(): PracticeQuestion[] {
 const { notes: KB_NOTES, chunks: KB_CHUNKS } = loadKnowledgeBase();
 const PRACTICE_BANK = loadPracticeBank();
 
-function retrieveKBContext(query: string, topK = 4): Array<{ source: string; title: string; subject: string; text: string; score: number }> {
+function retrieveKBContext(query: string, topK = 8): Array<{ source: string; title: string; subject: string; text: string; score: number }> {
   const qTokens = tokenize(query);
   if (qTokens.size === 0 || KB_CHUNKS.length === 0) return [];
   const scored: Array<{ source: string; title: string; subject: string; text: string; score: number }> = [];
@@ -284,7 +284,7 @@ function retrieveKBContext(query: string, topK = 4): Array<{ source: string; tit
       if (chunk.tokens.has(t)) overlap += 1;
     }
     if (overlap > 0) {
-      const score = overlap / Math.max(3, Math.sqrt(qTokens.size * chunk.tokens.size));
+      const score = overlap / Math.max(3, Math.sqrt(Math.min(qTokens.size, 25) * chunk.tokens.size));
       scored.push({
         source: chunk.source,
         title: chunk.title,
@@ -295,7 +295,16 @@ function retrieveKBContext(query: string, topK = 4): Array<{ source: string; tit
     }
   }
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, topK);
+  const selected: typeof scored = [];
+  const perSourceCount = new Map<string, number>();
+  for (const item of scored) {
+    const cnt = perSourceCount.get(item.source) || 0;
+    if (cnt >= 2) continue;
+    perSourceCount.set(item.source, cnt + 1);
+    selected.push(item);
+    if (selected.length >= topK) break;
+  }
+  return selected.length > 0 ? selected : scored.slice(0, topK);
 }
 
 // ---------------------------------------------------------------------------
@@ -1205,7 +1214,7 @@ app.post('/api/solve', async (req, res) => {
   }
 
   const effectiveQuery = [question, extractedPhotoText].filter(Boolean).join('\n').trim();
-  const kbHits = retrieveKBContext(effectiveQuery || 'aptitude mathematics', 4);
+  const kbHits = retrieveKBContext(effectiveQuery || 'aptitude mathematics', 8);
   const kbContextBlock =
     kbHits.length > 0
       ? kbHits.map((h, i) => `[Source ${i + 1}: ${h.source} | ${h.subject} — ${h.title}]\n${h.text}`).join('\n\n')
@@ -1223,7 +1232,7 @@ app.post('/api/solve', async (req, res) => {
 
   const systemInstruction = `You are AptitudeIQ, an academic AI tutor specializing in Placement Aptitude (Quantitative Aptitude, Logical Reasoning, Verbal Ability) and Class 9 through Engineering Mathematics (9th-12th/PUC and Engineering M1-M4).
 Scope policy: Stay focused on aptitude, mathematics, logical reasoning, verbal ability, and study coaching. If the user asks an unrelated non-study question (like politics, medical advice, or entertainment), politely guide them back to aptitude or math problems.
-Precision: Double-check every arithmetic step carefully before concluding. Cite relevant curated study notes when helpful.
+Precision: Double-check every arithmetic step carefully before concluding. If a multi-part question omits a required numeric input for one sub-part (such as unspecified hourly production rates), still solve every solvable sub-part completely and state the exact missing parameter cleanly for the under-specified sub-part instead of inventing numbers. Cite relevant curated study notes when helpful.
 Response style: ${modeInstruction}
 
 Curated Knowledge Base Reference:

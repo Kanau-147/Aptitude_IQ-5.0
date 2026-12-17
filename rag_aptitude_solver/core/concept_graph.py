@@ -144,6 +144,26 @@ SUBSKILL_ROADMAPS: dict[str, list[str]] = {
         "2. Linear recurrence relations and Pigeonhole principle",
         "3. Binomial, Poisson, and Normal distributions (Mean & Variance)",
     ],
+    "Logarithms, Surds and Venn Diagrams": [
+        "1. Laws of indices, surds, and conjugate rationalization",
+        "2. Logarithm product, quotient, power, and change-of-base laws",
+        "3. 2-set and 3-set Venn inclusion-exclusion problems",
+    ],
+    "Data Sufficiency and Cubes": [
+        "1. Evaluating Statements I and II independently before combining",
+        "2. Row order/ranking (overlap vs non-overlap)",
+        "3. Painted cube faces and minimum cuts factorization",
+    ],
+    "Engineering Calculus and Special Functions": [
+        "1. Leibniz nth-derivative theorem for products",
+        "2. Taylor and Maclaurin series expansions",
+        "3. Gamma, Beta functions, and Wallis integral reduction",
+    ],
+    "Engineering Statistics and Markov Chains": [
+        "1. Least-squares curve fitting (line, parabola, exponential)",
+        "2. Pearson correlation r and regression lines Y on X / X on Y",
+        "3. Z-test, Student's t-test, Chi-square, and Markov stationary vectors",
+    ],
 }
 
 
