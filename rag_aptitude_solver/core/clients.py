@@ -536,7 +536,7 @@ def chat_completion_with_fallback(
     preferred_provider: str | None = None,
     allow_provider_failover: bool | None = None,
     temperature: float = 0.1,
-    max_tokens: int = 1600,
+    max_tokens: int = 4096,
     client: Any | None = None,
 ) -> LLMResponse:
     """Call LLM chat completions with model fallback and automatic cross-provider free failover."""

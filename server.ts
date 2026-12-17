@@ -213,9 +213,28 @@ const FOLDER_TO_SUBJECT: Record<string, string> = {
   engineering_math: 'Engineering Mathematics',
 };
 
+const STOPWORDS = new Set([
+  'the', 'is', 'at', 'which', 'on', 'an', 'and', 'or', 'in', 'to', 'of', 'for',
+  'from', 'by', 'with', 'as', 'that', 'this', 'find', 'what', 'how', 'calculate',
+  'evaluate', 'solve', 'value', 'if', 'then', 'than', 'are', 'was', 'were', 'be',
+]);
+
+function stemToken(t: string): string {
+  if (t.length > 4 && t.endsWith('ies')) return `${t.slice(0, -3)}y`;
+  if (t.length > 4 && t.endsWith('es') && !t.endsWith('ses') && !t.endsWith('xes')) return t.slice(0, -2);
+  if (t.length > 3 && t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+  return t;
+}
+
 function tokenize(text: string): Set<string> {
   const words = text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? [];
-  return new Set(words);
+  const out = new Set<string>();
+  for (const w of words) {
+    if (!STOPWORDS.has(w)) {
+      out.add(stemToken(w));
+    }
+  }
+  return out;
 }
 
 function loadKnowledgeBase(): { notes: KBNoteMeta[]; chunks: KBChunk[] } {
@@ -238,9 +257,9 @@ function loadKnowledgeBase(): { notes: KBNoteMeta[]; chunks: KBChunk[] } {
         const content = fs.readFileSync(full, 'utf-8');
         notes.push({ path: rel, folder, subject, title, content });
 
-        const paragraphs = content.split(/\n#{1,3}\s+/).filter((p) => p.trim().length > 25);
+        const paragraphs = content.split(/\n(?=#{1,3}\s+)/).filter((p) => p.trim().length > 25);
         for (const p of paragraphs) {
-          const snippet = p.trim().slice(0, 900);
+          const snippet = p.trim().slice(0, 1200);
           chunks.push({
             source: rel,
             subject,
@@ -823,7 +842,7 @@ async function callOpenAICompatibleChat(opts: {
       model: opts.model,
       messages: msgs,
       temperature: 0.15,
-      max_tokens: 1800,
+      max_tokens: 4096,
     }),
     signal: AbortSignal.timeout(45_000),
   });
@@ -1214,7 +1233,8 @@ app.post('/api/solve', async (req, res) => {
   }
 
   const effectiveQuery = [question, extractedPhotoText].filter(Boolean).join('\n').trim();
-  const kbHits = retrieveKBContext(effectiveQuery || 'aptitude mathematics', 8);
+  const topK = effectiveQuery.split(/\s+/).length >= 25 ? 10 : 8;
+  const kbHits = retrieveKBContext(effectiveQuery || 'aptitude mathematics', topK);
   const kbContextBlock =
     kbHits.length > 0
       ? kbHits.map((h, i) => `[Source ${i + 1}: ${h.source} | ${h.subject} — ${h.title}]\n${h.text}`).join('\n\n')
@@ -1227,12 +1247,12 @@ app.post('/api/solve', async (req, res) => {
       'Use Socratic coaching mode: do NOT reveal the final numeric answer upfront unless the student explicitly asks to verify their result. Give Hint 1 (concept to recall), Hint 2 (first setup equation), Hint 3 (next step check), and invite the student to reply with their step.';
   } else if (mode === 'multipath') {
     modeInstruction =
-      'Compare three distinct solution methods side by side in Markdown sections: 1. Shortcut / Exam Trick, 2. Standard Formula / Textbook Method, and 3. Concept / Ratio Intuition — noting estimated solve time for each.';
+      'Compare three distinct solution methods side by side in Markdown sections: 1. Shortcut / Exam Trick, 2. Standard Formula / Textbook Method, and 3. Concept / Verification Check — noting estimated solve time for each.';
   }
 
   const systemInstruction = `You are AptitudeIQ, an academic AI tutor specializing in Placement Aptitude (Quantitative Aptitude, Logical Reasoning, Verbal Ability) and Class 9 through Engineering Mathematics (9th-12th/PUC and Engineering M1-M4).
 Scope policy: Stay focused on aptitude, mathematics, logical reasoning, verbal ability, and study coaching. If the user asks an unrelated non-study question (like politics, medical advice, or entertainment), politely guide them back to aptitude or math problems.
-Precision: Double-check every arithmetic step carefully before concluding. If a multi-part question omits a required numeric input for one sub-part (such as unspecified hourly production rates), still solve every solvable sub-part completely and state the exact missing parameter cleanly for the under-specified sub-part instead of inventing numbers. Cite relevant curated study notes when helpful.
+Precision: Combine retrieved study-note formulas with clean algebraic deduction, case analysis, and arithmetic checks so no valid curriculum problem gets stuck. Double-check every arithmetic step carefully before concluding. If a multi-part question omits a required numeric input for one sub-part (such as unspecified hourly production rates) or contains contradictory constraints with no valid integer/real solution, still solve every solvable sub-part completely and state the exact missing parameter or contradiction cleanly instead of inventing numbers. Cite relevant curated study notes when helpful.
 Response style: ${modeInstruction}
 
 Curated Knowledge Base Reference:

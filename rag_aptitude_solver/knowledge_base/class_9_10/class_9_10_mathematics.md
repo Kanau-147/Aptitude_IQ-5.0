@@ -5,6 +5,7 @@
   - Unique solution (intersecting): $\frac{a_1}{a_2} \ne \frac{b_1}{b_2}$.
   - Infinitely many solutions (coincident): $\frac{a_1}{a_2} = \frac{b_1}{b_2} = \frac{c_1}{c_2}$.
   - No solution (parallel): $\frac{a_1}{a_2} = \frac{b_1}{b_2} \ne \frac{c_1}{c_2}$.
+  - **Two-Digit / Three-Digit Word Problems**: Write a 2-digit number with tens digit $x$ and units digit $y$ as $10x + y$ (reversed: $10y + x$, difference $= 9(x - y)$); write a 3-digit number as $100h + 10t + u$ (reversed: $100u + 10t + h$, difference $= 99(h - u)$).
 - **Algebraic Identities:**
   - $(a + b)^2 = a^2 + 2ab + b^2$, $(a - b)^2 = a^2 - 2ab + b^2$, $a^2 - b^2 = (a-b)(a+b)$.
   - $a^3 + b^3 = (a+b)(a^2 - ab + b^2)$, $a^3 - b^3 = (a-b)(a^2 + ab + b^2)$.

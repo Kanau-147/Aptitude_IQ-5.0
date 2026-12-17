@@ -398,7 +398,8 @@ def retrieve(
     all_topics = detect_topics(question, limit=4)
     topic_info = all_topics[0] if all_topics else detect_topic(question)
     topic_names = [t["topic"] for t in all_topics]
-    effective_k = max(k, 8) if len(topic_names) > 1 else k
+    is_complex_query = len(topic_names) > 1 or len(question.split()) >= 25
+    effective_k = max(k, 8) if is_complex_query else k
 
     if index is None and query_vector is None and not s.is_pinecone_configured():
         local_threshold = min(threshold, 0.24)
@@ -420,7 +421,7 @@ def retrieve(
     # Build multi-topic sub-queries for long/multi-part questions when running real embeddings
     query_texts = [question]
     if query_vector is None and len(topic_names) > 1:
-        for t in topic_names[1:3]:
+        for t in topic_names[1:4]:
             kws = " ".join((t.get("matched_keywords") or [])[:4])
             query_texts.append(f"{t['topic']} formula method {kws}".strip())
 
@@ -487,6 +488,37 @@ def retrieve(
         )
         candidates.extend(_match_to_chunk(m) for m in (getattr(sub_res, "matches", None) or []))
 
+    # Live runtime safeguard: if Pinecone hasn't been re-ingested with newest local notes or missed a sub-topic,
+    # augment with strongly matching local KB notes (only when running against live embeddings, never unit-test mocks).
+    live_warnings: list[str] = []
+    if index is None and query_vector is None:
+        pinecone_note_best = max((c.vector_score for c in candidates if c.is_curated_note), default=0.0)
+        if pinecone_note_best < threshold or is_complex_query:
+            local_fallback = _retrieve_local_kb(
+                question,
+                s=s,
+                scope=active_scope,
+                subject_filter=subject_filter,
+                top_k=effective_k,
+                threshold=0.28,
+                topic_info=topic_info,
+                all_topics=all_topics,
+                started=started,
+            )
+            strong_local = [c for c in local_fallback.chunks if c.vector_score >= max(0.32, threshold - 0.05)]
+            if strong_local:
+                existing_keys = {(c.source, c.section) for c in candidates}
+                added_local = False
+                for lc in strong_local:
+                    if (lc.source, lc.section) not in existing_keys:
+                        candidates.append(lc)
+                        existing_keys.add((lc.source, lc.section))
+                        added_local = True
+                if added_local and pinecone_note_best < threshold:
+                    live_warnings.append(
+                        "Augmented Pinecone results with matching local study notes (run ingest_cli.py to sync new modules to Pinecone)."
+                    )
+
     # Enforce approved-subject / core scope filter locally as well
     if active_scope == "core":
         allowed = (
@@ -515,7 +547,7 @@ def retrieve(
     sufficient = bool(ranked) and best_vector_score >= threshold
 
     confidence, conf_reason = calibrate_confidence(ranked, threshold, s.high_confidence)
-    warnings: list[str] = []
+    warnings: list[str] = list(live_warnings)
     if ranked and any(not c.is_curated_note for c in ranked):
         warnings.append("Question-bank items in retrieved context have no verified answers and are marked reference-only.")
     if ranked and all(c.is_curated_note and not c.verified for c in ranked):

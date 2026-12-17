@@ -23,6 +23,12 @@
     "reviewed_at": "2026-12-16",
     "notes": "Reviewed and verified for class 9 10 syllabus."
   },
+  "critical_reasoning_inequalities_and_binary_logic.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for reasoning syllabus."
+  },
   "data_interpretation_and_calendars.md": {
     "verified": true,
     "reviewer": "Project Review Committee",
@@ -42,6 +48,12 @@
     "notes": "Reviewed and verified for engineering math syllabus."
   },
   "engineering_discrete_math_and_probability.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "engineering_discrete_structures_groups_and_lpp.md": {
     "verified": true,
     "reviewer": "Project Review Committee",
     "reviewed_at": "2026-12-16",
@@ -88,6 +100,12 @@
     "reviewer": "Project Review Committee",
     "reviewed_at": "2026-12-16",
     "notes": "Reviewed and verified for engineering math syllabus."
+  },
+  "general_problem_solving_methods.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
   },
   "grammar_voice_and_comprehension.md": {
     "verified": true,
@@ -226,5 +244,11 @@
     "reviewer": "Project Review Committee",
     "reviewed_at": "2026-12-16",
     "notes": "Reviewed and verified for verbal syllabus."
+  },
+  "word_problems_and_equations.md": {
+    "verified": true,
+    "reviewer": "Project Review Committee",
+    "reviewed_at": "2026-12-16",
+    "notes": "Reviewed and verified for aptitude syllabus."
   }
 }

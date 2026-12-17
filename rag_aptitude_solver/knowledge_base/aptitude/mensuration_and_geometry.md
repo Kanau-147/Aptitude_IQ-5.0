@@ -20,6 +20,14 @@
 - **Right Circular Cone ($r, h$, slant height $l = \sqrt{r^2 + h^2}$):** Volume $= \frac{1}{3} \pi r^2 h$, CSA $= \pi r l$, TSA $= \pi r(r + l)$.
 - **Sphere (radius $r$):** Volume $= \frac{4}{3} \pi r^3$, Surface Area $= 4\pi r^2$.
 - **Hemisphere (radius $r$):** Volume $= \frac{2}{3} \pi r^3$, CSA $= 2\pi r^2$, TSA $= 3\pi r^2$.
+- **Frustum of a Cone** (radii $R, r$, height $h$, slant $l = \sqrt{h^2 + (R - r)^2}$): Volume $= \frac{1}{3}\pi h(R^2 + r^2 + Rr)$, CSA $= \pi l(R + r)$.
+- **Prism & Pyramid**:
+  - Right Prism: Volume $= \text{Base Area} \times h$, LSA $= \text{Base Perimeter} \times h$.
+  - Right Pyramid: Volume $= \frac{1}{3} \times \text{Base Area} \times h$, LSA $= \frac{1}{2} \times \text{Base Perimeter} \times \text{Slant Height}$.
+- **Regular Polygons ($n$ sides, side $a$) & Circle Theorems**:
+  - Sum of interior angles $= (n - 2) \times 180^\circ$; each exterior angle $= \frac{360^\circ}{n}$; total diagonals $= \frac{n(n - 3)}{2}$.
+  - Regular Hexagon Area $= \frac{3\sqrt{3}}{2} a^2$.
+  - **Chord & Tangent-Secant Power Theorem**: Intersecting chords $PA \cdot PB = PC \cdot PD$; tangent $PT$ and secant $PAB$ satisfy $PT^2 = PA \cdot PB$.
 - **Melting & Recasting Principle:** Total volume remains conserved when a solid is melted and reshaped into smaller solids.
 
 ## Solved Example

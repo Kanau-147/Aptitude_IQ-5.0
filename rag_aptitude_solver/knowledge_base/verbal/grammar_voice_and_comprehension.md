@@ -31,3 +31,13 @@
   2. Pair **Acronym chains** (full name first, acronym later) and **Chronology / Cause-Effect** connectors (*because, therefore, consequently*).
   3. Contrast markers (*however, nevertheless, on the other hand*) must follow the opposing claim.
 - **RC Strategy:** Identify Main Idea & Author Tone (objective, critical, analytical, laudatory); eliminate extreme options (*always, never, only*) unless stated verbatim.
+
+## Conditionals, Tenses & Figures of Speech
+- **Four Conditional Types:**
+  - **Zero (General Truth):** *If + Present Simple, Present Simple*.
+  - **First (Likely Future):** *If + Present Simple, will + V_1*.
+  - **Second (Unreal Present):** *If + Past Simple (`were`), would + V_1* (*If I **were** you, I would accept*).
+  - **Third (Unreal Past):** *If + Past Perfect (`had + V_3`), would have + V_3*.
+- **Subjunctive & `Scarcely/No sooner` Correlatives:** *No sooner ... **than*** (never *when*); *Hardly / Scarcely ... **when***; *Lest ... **should*** (never *not*).
+- **Cloze Test Rule:** Check grammar fit (preposition, tense, voice), collocation, and paragraph tone before choosing vocabulary.
+- **Common Figures of Speech:** *Simile* (`like/as`), *Metaphor* (implied comparison), *Oxymoron* (*open secret*), *Hyperbole* (exaggeration), *Irony* (opposite of literal meaning).

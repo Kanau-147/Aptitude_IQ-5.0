@@ -93,18 +93,38 @@ def _default_socratic_hints(prepared: SolveResult) -> SocraticHints:
         h1 = f"Identify the formula from [{1 if top_src else 'notes'}]: Compound Interest uses multiplicative growth A = P(1 + R/100)^n, NOT linear SI."
         h2 = "Substitute the Principal (P), annual rate (R), and compounding periods (n) into A = P × (1 + R/100)^n."
         h3 = "Compute Amount A first, then subtract Principal (CI = A - P) so you don't report Total Amount by mistake."
-    elif "work" in q_low or "pipe" in q_low:
-        h1 = "Convert total completion days/hours into per-day (or per-hour) work rates using 1 / time."
-        h2 = "Pick a common total-work value (LCM of the given times) or write the sum of rates: 1/A + 1/B."
-        h3 = "Add the fractional rates over a common denominator, then take the reciprocal to find combined time."
-    elif "km/h" in q_low or "m/s" in q_low or "train" in q_low:
-        h1 = "Check unit consistency first: 1 km/h = 5/18 m/s and 1 m/s = 18/5 km/h; Distance = Speed × Time."
-        h2 = "When a train crosses a pole, distance equals the train's own length; convert speed to m/s before dividing."
-        h3 = "Verify whether your target asks for m/s or km/h, then multiply/divide cleanly."
+    elif "work" in q_low or "pipe" in q_low or "machine" in q_low:
+        h1 = "Convert total completion days/hours into per-day (or per-hour) work rates using 1 / time (and include duty-cycle active fraction w/(w+r) if machines rest)."
+        h2 = "Pick a common total-work value (LCM of the given times) or write the sum of effective rates: sum(rate × active_fraction × good_fraction)."
+        h3 = "Add the rates over a common denominator, then divide total required work/units by the combined rate."
+    elif "km/h" in q_low or "m/s" in q_low or "train" in q_low or "boat" in q_low or "upstream" in q_low:
+        h1 = "Check unit consistency first: 1 km/h = 5/18 m/s and 1 m/s = 18/5 km/h; for boats, u_down = b + s and u_up = b - s."
+        h2 = "Write Total Distance = Effective Speed × Time (remember train crossing a pole uses train length; crossing a bridge uses train + bridge length)."
+        h3 = "Verify whether your target asks for m/s, km/h, or still-water speed, then multiply/divide cleanly."
     elif "profit" in q_low or "loss" in q_low or "discount" in q_low:
-        h1 = "Remember Profit % and Loss % always use Cost Price (CP) as the denominator: ((SP - CP) / CP) × 100."
+        h1 = "Remember Profit % and Loss % always use Cost Price (CP) as the denominator: ((SP - CP) / CP) × 100, while Discount % uses Marked Price (MP)."
         h2 = "Express SP in terms of CP: SP = CP × (1 ± rate/100), and solve for the unknown quantity."
         h3 = "Divide carefully by CP (not SP), and verify whether successive discounts multiply rather than add."
+    elif "digit" in q_low or "reversed" in q_low or "quotient" in q_low or "remainder" in q_low:
+        h1 = "Represent a 2-digit number as 10x + y (reversed: 10y + x) or a 3-digit number as 100h + 10t + u (reversed: 100u + 10t + h)."
+        h2 = "Translate digit sum, reversal difference (9(x - y) or 99(h - u)), and Dividend = Divisor × Quotient + Remainder into linear equations."
+        h3 = "Solve for the digit variables, then verify every digit is an integer from 0 to 9 (leading digit >= 1) and satisfies all conditions."
+    elif "ratio" in q_low or "age" in q_low or "mixture" in q_low or "alligation" in q_low:
+        h1 = "Assign a common scale variable k (e.g., ak and bk) or use the Rule of Alligation: Cheap / Dear = (d - m) / (m - c)."
+        h2 = "Apply the time shift (years ago/hence) or quantity added/removed consistently to each ratio part."
+        h3 = "Solve for k and substitute back into the exact target requested (present age, ratio, or mixture volume)."
+    elif "probability" in q_low or "ways" in q_low or "arrange" in q_low or "binomial" in q_low or "dice" in q_low or "cards" in q_low:
+        h1 = "Decide whether order matters (Permutation nPr) or does not matter (Combination nCr); for independent trials use Binomial P(X=k) = nCk p^k (1-p)^(n-k)."
+        h2 = "Compute favorable outcomes and total sample space cleanly, or use complementary counting: 1 - P(none)."
+        h3 = "Verify the probability lies strictly between 0 and 1 and simplify the fraction."
+    elif "integral" in q_low or "derivative" in q_low or "limit" in q_low or "eigenvalue" in q_low or "laplace" in q_low or "matrix" in q_low:
+        h1 = "Identify the calculus/linear-algebra rule from retrieved notes (substitution/by-parts, L'Hopital, det(A - lambda I)=0, or Laplace table)."
+        h2 = "Apply the transform or differentiation/integration rule step-by-step before evaluating boundary limits."
+        h3 = "Verify by differentiating the antiderivative, checking trace/determinant sum of eigenvalues, or plugging x back into the equation."
+    elif "series" in q_low or "clock" in q_low or "syllogism" in q_low or "blood" in q_low or "direction" in q_low:
+        h1 = "Look at first differences, ratio multipliers, clock angle |30H - 5.5M|, or draw a clean Venn/direction/family diagram."
+        h2 = "Test the discovered rule or diagram on every given term/statement before concluding."
+        h3 = "Verify there is no hidden alternating pattern, overlap case, or unit flip."
     else:
         h1 = (
             f"Focus on the core `{topic}` rule from your retrieved study notes: {note_snippet}"
@@ -183,18 +203,34 @@ def _default_solution_paths(result: SolveResult) -> MultiPathComparison:
         shortcut_steps = "Use successive growth multipliers: e.g. 10% for 2 years = +21% net interest (10 + 10 + 100/100 = 21%), then multiply P × 21%."
         verify_steps = f"Compare against Simple Interest baseline; CI must exceed SI by P(R/100)^2. Verified result: {ans}."
         std_t, short_t, ver_t = 55, 20, 15
-    elif "work" in q_low or "pipe" in q_low:
-        shortcut_steps = "LCM Unit Method: Set Total Work = LCM of given days, compute integer units/day per worker, divide Total Work by combined units/day."
-        verify_steps = f"Sanity check: combined time must be strictly less than the fastest individual worker's time. Result: {ans}."
+    elif "work" in q_low or "pipe" in q_low or "machine" in q_low:
+        shortcut_steps = "LCM Unit Method: Set Total Work = LCM of given times, compute integer units/hour (times active & yield fractions), divide Total Work by combined rate."
+        verify_steps = f"Sanity check: combined time must be strictly less than the fastest individual worker's active time. Result: {ans}."
         std_t, short_t, ver_t = 50, 18, 12
-    elif "km/h" in q_low or "m/s" in q_low or "train" in q_low:
-        shortcut_steps = "Keep 18 km/h = 5 m/s anchored (e.g. 36 -> 10, 54 -> 15, 72 -> 20) to convert mentally in one step."
-        verify_steps = f"Check unit direction (km/h number is always larger than m/s number by 3.6×). Verified result: {ans}."
+    elif "km/h" in q_low or "m/s" in q_low or "train" in q_low or "boat" in q_low:
+        shortcut_steps = "Keep 18 km/h = 5 m/s anchored (36 -> 10, 54 -> 15, 72 -> 20) or inverse speed ratio t1:t2 = v2:v1 for constant distance."
+        verify_steps = f"Check unit direction (km/h value is always 3.6× larger than m/s value; boat downstream > still water > upstream). Verified result: {ans}."
         std_t, short_t, ver_t = 45, 15, 10
     elif "percentage" in q_low or "%" in q_low or "profit" in q_low:
         shortcut_steps = "Convert percentages to clean fractions (25% = 1/4, 20% = 1/5, 12.5% = 1/8) or multiply decimal factors directly."
         verify_steps = f"Back-substitute {ans} into the original rate/base to confirm both sides match."
         std_t, short_t, ver_t = 40, 16, 12
+    elif "digit" in q_low or "reversed" in q_low:
+        shortcut_steps = "Use 9|x - y| (2-digit) or 99|h - u| (3-digit) to jump directly to the digit difference, then intersect with the digit sum."
+        verify_steps = f"Check integer digits (0..9), reverse the digits of {ans}, and verify difference, product, and remainder conditions."
+        std_t, short_t, ver_t = 45, 18, 12
+    elif "probability" in q_low or "ways" in q_low or "arrange" in q_low or "binomial" in q_low:
+        shortcut_steps = "Apply complementary counting (1 - P(none)) or symmetry/nCr cancellation instead of listing full sample spaces."
+        verify_steps = f"Sanity check: 0 <= P <= 1 and probabilities of exhaustive disjoint cases sum to 1. Result: {ans}."
+        std_t, short_t, ver_t = 50, 20, 12
+    elif "ratio" in q_low or "age" in q_low or "mixture" in q_low:
+        shortcut_steps = "Use constant ratio-gap alignment (difference between ages never changes) or the Alligation cross-diagram."
+        verify_steps = f"Plug {ans} back into before/after conditions to verify every ratio simplifies identically."
+        std_t, short_t, ver_t = 42, 16, 12
+    elif "integral" in q_low or "derivative" in q_low or "eigenvalue" in q_low or "matrix" in q_low or "differential" in q_low:
+        shortcut_steps = "Apply symmetry (King's property / odd-even definite integral), trace=sum(eigenvalues) & det=prod(eigenvalues), or ILATE/cancellation e^x[f+f']."
+        verify_steps = f"Differentiate antiderivative, check trace/determinant sum, or substitute {ans} back into the original equation."
+        std_t, short_t, ver_t = 60, 25, 18
     else:
         shortcut_steps = f"Identify invariant ratios, symmetry, or fraction shortcuts in `{topic}` to bypass multi-line expansion."
         verify_steps = (

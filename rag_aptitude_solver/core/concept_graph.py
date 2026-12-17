@@ -164,6 +164,21 @@ SUBSKILL_ROADMAPS: dict[str, list[str]] = {
         "2. Pearson correlation r and regression lines Y on X / X on Y",
         "3. Z-test, Student's t-test, Chi-square, and Markov stationary vectors",
     ],
+    "Linear Word Problems": [
+        "1. Place-value setup (10x + y, 100h + 10t + u) & digit-reversal equations",
+        "2. Consecutive integer, coin denomination, and fixed + variable charge models",
+        "3. Consistency check against integer bounds and division remainder rules",
+    ],
+    "Critical Reasoning and Logic": [
+        "1. Coded inequalities priority chain & complementary Either/Or checks",
+        "2. Input-Output positional/lexicographic machine passes",
+        "3. Implicit assumptions, strong vs weak arguments, and truth-teller contradictions",
+    ],
+    "Discrete Structures and OR": [
+        "1. Groups, subgroups, Lagrange's theorem, and modular rings/fields",
+        "2. Graph handshaking, planarity, chromatic bounds, MST, and Dijkstra",
+        "3. Linear programming Simplex tableau, duality, and VAM transportation",
+    ],
 }
 
 
