@@ -38,6 +38,10 @@ _SUBJECT_ALIAS_MAP: dict[str, str] = {
     "class_9_10": "Mathematics",
     "puc_1": "Mathematics",
     "puc_2": "Mathematics",
+    "engineering_math": "Mathematics",
+    "engineering math": "Mathematics",
+    "engineering mathematics": "Mathematics",
+    "engineering": "Mathematics",
     "class 9-10 mathematics": "Mathematics",
     "1st puc mathematics": "Mathematics",
     "2nd puc mathematics": "Mathematics",
@@ -47,7 +51,7 @@ _LEGACY_PINECONE_SUBJECTS: dict[str, list[str]] = {
     "Quantitative Aptitude": ["Quantitative Aptitude", "aptitude", "Aptitude", "Online Aptitude Tests"],
     "Logical Reasoning": ["Logical Reasoning", "reasoning"],
     "Verbal Aptitude": ["Verbal Aptitude", "Verbal Ability", "verbal"],
-    "Mathematics": ["Mathematics", "class_9_10", "puc_1", "puc_2"],
+    "Mathematics": ["Mathematics", "class_9_10", "puc_1", "puc_2", "engineering_math"],
 }
 
 _DISALLOWED_SUBJECT_LABELS: frozenset[str] = frozenset(
@@ -285,7 +289,32 @@ TOPIC_RULES: list[tuple[str, str, tuple[str, ...]]] = [
     (
         "Differential Equations and Vectors",
         "Mathematics",
-        ("differential equation", "order and degree", "vector", "dot product", "cross product", "direction cosines"),
+        ("differential equation", "order and degree", "vector", "dot product", "cross product", "direction cosines", "complementary function", "particular integral", "cauchy-euler", "heat equation", "wave equation"),
+    ),
+    (
+        "Linear Algebra and Eigenvalues",
+        "Mathematics",
+        ("eigenvalue", "eigenvector", "cayley-hamilton", "echelon", "rank of matrix", "nullity", "diagonaliz", "trace of matrix", "characteristic equation"),
+    ),
+    (
+        "Multivariable and Vector Calculus",
+        "Mathematics",
+        ("partial derivative", "jacobian", "euler's theorem", "lagrange multiplier", "double integral", "triple integral", "gradient", "divergence", "curl", "directional derivative", "stokes", "gauss divergence", "green's theorem", "solenoidal", "irrotational"),
+    ),
+    (
+        "Laplace and Fourier Transforms",
+        "Mathematics",
+        ("laplace transform", "inverse laplace", "convolution theorem", "unit step", "heaviside", "fourier series", "fourier transform", "z-transform", "first shifting"),
+    ),
+    (
+        "Numerical Methods and Complex Analysis",
+        "Mathematics",
+        ("newton-raphson", "bisection method", "regula falsi", "simpson", "trapezoidal", "runge-kutta", "lagrange interpolation", "cauchy-riemann", "analytic function", "harmonic conjugate", "residue theorem"),
+    ),
+    (
+        "Discrete Mathematics and Distributions",
+        "Mathematics",
+        ("tautology", "contradiction", "quantifier", "propositional logic", "hasse diagram", "poset", "pigeonhole", "recurrence relation", "eulerian", "hamiltonian", "poisson distribution", "normal distribution", "binomial distribution", "random variable"),
     ),
     (
         "Statistics",
@@ -325,6 +354,7 @@ CORE_SUBJECT_CATEGORIES = {
     "class_9_10",
     "puc_1",
     "puc_2",
+    "engineering_math",
 }
 
 _OUT_OF_SCOPE_PATTERNS: list[tuple[str, tuple[str, ...]]] = [

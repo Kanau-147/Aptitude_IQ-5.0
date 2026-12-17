@@ -210,6 +210,7 @@ const FOLDER_TO_SUBJECT: Record<string, string> = {
   class_9_10: 'Class 9-12 Mathematics',
   puc_1: 'Class 9-12 Mathematics',
   puc_2: 'Class 9-12 Mathematics',
+  engineering_math: 'Engineering Mathematics',
 };
 
 function tokenize(text: string): Set<string> {
@@ -1220,7 +1221,7 @@ app.post('/api/solve', async (req, res) => {
       'Compare three distinct solution methods side by side in Markdown sections: 1. Shortcut / Exam Trick, 2. Standard Formula / Textbook Method, and 3. Concept / Ratio Intuition — noting estimated solve time for each.';
   }
 
-  const systemInstruction = `You are AptitudeIQ, an academic AI tutor specializing in Placement Aptitude (Quantitative Aptitude, Logical Reasoning, Verbal Ability) and Class 9 to 2nd PUC Mathematics.
+  const systemInstruction = `You are AptitudeIQ, an academic AI tutor specializing in Placement Aptitude (Quantitative Aptitude, Logical Reasoning, Verbal Ability) and Class 9 through Engineering Mathematics (9th-12th/PUC and Engineering M1-M4).
 Scope policy: Stay focused on aptitude, mathematics, logical reasoning, verbal ability, and study coaching. If the user asks an unrelated non-study question (like politics, medical advice, or entertainment), politely guide them back to aptitude or math problems.
 Precision: Double-check every arithmetic step carefully before concluding. Cite relevant curated study notes when helpful.
 Response style: ${modeInstruction}

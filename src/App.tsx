@@ -716,7 +716,7 @@ export default function App() {
                       {user ? `Ready when you are, ${user.display_name.split(' ')[0]}.` : 'What math or aptitude problem are we solving?'}
                     </h1>
                     <p className="text-sm text-slate-600 mt-2.5 leading-relaxed">
-                      Ask any question from Quantitative Aptitude, Logical Reasoning, Verbal Ability, or Class 9 to 12 Mathematics — or upload a photo from your phone.
+                      Ask any question from Quantitative Aptitude, Logical Reasoning, Verbal Ability, or Class 9 to Engineering Mathematics — or upload a photo from your phone.
                     </p>
                   </div>
                 ) : (

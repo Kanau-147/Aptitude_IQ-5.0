@@ -114,6 +114,36 @@ SUBSKILL_ROADMAPS: dict[str, list[str]] = {
         "2. Definite integral evaluation F(b) - F(a)",
         "3. Area under simple curves over [a, b]",
     ],
+    "Linear Algebra and Eigenvalues": [
+        "1. Row-echelon reduction, matrix rank, and consistency of AX = B",
+        "2. Characteristic equation det(A - lambda I) = 0 and eigenvectors",
+        "3. Cayley-Hamilton theorem and orthogonal diagonalization",
+    ],
+    "Multivariable and Vector Calculus": [
+        "1. Partial derivatives, Euler's theorem, and Jacobians",
+        "2. Maxima/minima (rt - s^2 test) and Lagrange multipliers",
+        "3. Gradient, divergence, curl, and Green/Stokes/Gauss theorems",
+    ],
+    "Differential Equations and Vectors": [
+        "1. Auxiliary equation C.F. and Particular Integral rules",
+        "2. Cauchy-Euler equations and Variation of Parameters",
+        "3. Vectors, dot/cross products, and 1D Heat/Wave PDEs",
+    ],
+    "Laplace and Fourier Transforms": [
+        "1. Standard Laplace transforms and First Shifting theorem",
+        "2. Inverse Laplace by partial fractions and convolution",
+        "3. Fourier series even/odd symmetry and Z-transform pairs",
+    ],
+    "Numerical Methods and Complex Analysis": [
+        "1. Bisection and Newton-Raphson iterative root finding",
+        "2. Trapezoidal, Simpson's 1/3 integration, and RK4 ODE solver",
+        "3. Cauchy-Riemann analytic functions and Residue theorem",
+    ],
+    "Discrete Mathematics and Distributions": [
+        "1. Propositional logic equivalences, posets, and graph Euler formulas",
+        "2. Linear recurrence relations and Pigeonhole principle",
+        "3. Binomial, Poisson, and Normal distributions (Mean & Variance)",
+    ],
 }
 
 
